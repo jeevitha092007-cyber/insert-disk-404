@@ -3,6 +3,7 @@
 
 let audioCtx = null;
 let muted = false;
+let tapeTimer = null;
 
 function getCtx() {
   if (muted || typeof window === "undefined") return null;
@@ -19,6 +20,9 @@ function getCtx() {
 
 export function setSynthMuted(nextMuted) {
   muted = Boolean(nextMuted);
+  if (muted) {
+    stopTapeLoop();
+  }
 }
 
 export function isSynthMuted() {
@@ -27,7 +31,7 @@ export function isSynthMuted() {
 
 function tone(freq, duration, type = "square", volume = 0.05, delay = 0, slideTo = null) {
   const ctx = getCtx();
-  if (!ctx) return;
+  if (!ctx || !freq) return;
 
   try {
     const now = ctx.currentTime + delay;
@@ -100,7 +104,6 @@ export function playBoot() {
 }
 
 export function playInsert() {
-  // Mechanical latch clack + stepper seek chatter
   noiseBurst(0.055, 0.08, 0, 520);
   tone(160, 0.06, "triangle", 0.06, 0.02, 95);
   tone(110, 0.045, "sawtooth", 0.03, 0.11, 145);
@@ -155,4 +158,30 @@ export function playRestore() {
   notes.forEach((n, idx) => {
     tone(n, 0.22, "triangle", 0.05, idx * 0.09);
   });
+}
+
+export function stopTapeLoop() {
+  if (tapeTimer) {
+    clearInterval(tapeTimer);
+    tapeTimer = null;
+  }
+}
+
+export function startTapeLoop(notes, onStep) {
+  stopTapeLoop();
+  if (!notes || notes.length === 0) return;
+
+  let step = 0;
+  const playStep = () => {
+    const freq = notes[step % notes.length];
+    if (freq > 0) {
+      tone(freq, 0.19, "triangle", 0.045, 0);
+      tone(freq * 0.5, 0.19, "sine", 0.025, 0);
+    }
+    if (onStep) onStep(step % notes.length, freq);
+    step += 1;
+  };
+
+  playStep();
+  tapeTimer = setInterval(playStep, 240);
 }

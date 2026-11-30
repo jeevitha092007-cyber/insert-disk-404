@@ -27,10 +27,13 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
 
   function handleCopyUrl() {
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      }).catch(() => {});
+      navigator.clipboard
+        .writeText(window.location.href)
+        .then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1800);
+        })
+        .catch(() => {});
     }
   }
 
@@ -61,7 +64,8 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
           <div className="wf-label">REQUESTED PATH</div>
           <code className="wf-path">{path}</code>
           <p className="dim wf-note">
-            The server returned a real HTTP 404 status because no file exists at this exact URL.
+            The server returned a real HTTP 404 status because no file exists at
+            this exact URL.
           </p>
         </div>
 
@@ -76,7 +80,7 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
                     <div className="dim">{item.fix}</div>
                   </div>
                   <a className="term-link" href={item.href}>
-                    TRY FIX →
+                    TRY FIX -&gt;
                   </a>
                 </div>
               ))}
@@ -106,7 +110,7 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
                   <div className="dim">{route.description}</div>
                 </div>
                 <a className="term-link" href={route.path}>
-                  {route.path === "/" ? "GO HOME →" : "LOAD DISK →"}
+                  {route.path === "/" ? "GO HOME ->" : "LOAD DISK ->"}
                 </a>
               </div>
             ))}
@@ -142,11 +146,11 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
               className="term-btn"
               onClick={() => window.history.back()}
             >
-              [←] BROWSER BACK
+              [&lt;-] BROWSER BACK
             </button>
           )}
           <button type="button" className="term-btn" onClick={handleCopyUrl}>
-            {copied ? "[✓] URL COPIED" : "[COPY BROKEN URL]"}
+            {copied ? "[OK] URL COPIED" : "[COPY BROKEN URL]"}
           </button>
         </div>
       </div>

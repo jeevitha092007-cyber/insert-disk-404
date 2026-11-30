@@ -160,7 +160,7 @@ export default function Defrag({ path, shardLines, alreadyRepaired, onDone, onEx
   return (
     <section className="defrag" aria-label="Magnetic Sector Defragmenter">
       <div className="defrag-header">
-        <h2>DEFRAG.EXE // MAGNETIC SCANNER</h2>
+        <h2>DEFRAG.EXE // MAGNETIC PLATTER ANALYZER</h2>
         <span className="defrag-coords">
           HEAD T{headRow}:S{headCol}
         </span>
@@ -181,36 +181,70 @@ export default function Defrag({ path, shardLines, alreadyRepaired, onDone, onEx
       </div>
 
       <div className="defrag-layout">
-        <div
-          className="grid"
-          role="grid"
-          aria-label="6 by 6 magnetic disk sectors"
-          onKeyDown={onGridKey}
-        >
-          {Array.from({ length: SIZE * SIZE }, (_, i) => {
-            const state = scanned[i];
-            return (
-              <button
-                key={i}
-                type="button"
-                ref={(el) => {
-                  cells.current[i] = el;
-                }}
-                className={`cell ${state || ""}`}
-                tabIndex={i === cursor ? 0 : -1}
-                aria-label={`Track ${Math.floor(i / SIZE)} Sector ${i % SIZE}, ${
-                  state || "unscanned"
-                }`}
-                onFocus={() => setCursor(i)}
-                onClick={() => scan(i)}
-              >
-                {SYMBOL[state] || "·"}
-              </button>
-            );
-          })}
+        <div className="platter-frame">
+          <span className="platter-corner" aria-hidden="true">
+            T\S
+          </span>
+          <div className="sector-ruler" aria-hidden="true">
+            {Array.from({ length: SIZE }, (_, col) => (
+              <span key={col} className={col === headCol ? "ruler-active" : ""}>
+                S{col}
+              </span>
+            ))}
+          </div>
+          <div className="track-ruler" aria-hidden="true">
+            {Array.from({ length: SIZE }, (_, row) => (
+              <span key={row} className={row === headRow ? "ruler-active" : ""}>
+                T{row}
+              </span>
+            ))}
+          </div>
+
+          <div
+            className="grid"
+            role="grid"
+            aria-label="6 by 6 magnetic disk sectors"
+            onKeyDown={onGridKey}
+          >
+            {Array.from({ length: SIZE * SIZE }, (_, i) => {
+              const state = scanned[i];
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  ref={(el) => {
+                    cells.current[i] = el;
+                  }}
+                  className={`cell ${state || ""}`}
+                  tabIndex={i === cursor ? 0 : -1}
+                  aria-label={`Track ${Math.floor(i / SIZE)} Sector ${i % SIZE}, ${
+                    state || "unscanned"
+                  }`}
+                  onFocus={() => setCursor(i)}
+                  onClick={() => scan(i)}
+                >
+                  {SYMBOL[state] || "·"}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="defrag-sidebar">
+          <div className="shard-pips" aria-label="Recovered shard slots">
+            {shards.map((spot, idx) => {
+              const locked = scanned[spot] === "found";
+              return (
+                <span
+                  key={spot}
+                  className={`shard-pip ${locked ? "locked" : ""}`}
+                >
+                  SHARD 0{idx + 1}: {locked ? "LOCKED" : "OPEN"}
+                </span>
+              );
+            })}
+          </div>
+
           <div className="defrag-legend">
             <span># SHARD</span>
             <span>! HOT (1)</span>

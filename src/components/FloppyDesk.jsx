@@ -1,9 +1,19 @@
 import { useState } from "react";
 import "./FloppyDesk.css";
 
+function EjectIcon() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+      <path d="M6 2L11 7.5H1L6 2Z" />
+      <rect x="1" y="9" width="10" height="1.8" rx="0.5" />
+    </svg>
+  );
+}
+
 export default function FloppyDesk({
   disks,
   mountedId,
+  recommendedId,
   driveBusy,
   writeProtected,
   highlightNotch,
@@ -56,7 +66,11 @@ export default function FloppyDesk({
           </div>
 
           <div className="drive-slot-wrap">
-            <div className={`drive-slot ${mountedDisk ? "has-disk" : ""}`}>
+            <div
+              className={`drive-slot ${mountedDisk ? "has-disk" : ""} ${
+                driveBusy ? "busy" : ""
+              }`}
+            >
               <span className="drive-slot-lip" />
             </div>
             <div className="drive-readout">
@@ -66,7 +80,7 @@ export default function FloppyDesk({
                   {mountedDisk ? mountedDisk.label : "EMPTY — DROP OR TAP A DISK"}
                 </strong>
               </span>
-              <span>
+              <span className="drive-mode-pill">
                 {mountedDisk
                   ? mountedDisk.id === "archive" && writeProtected
                     ? "WRITE-PROTECTED"
@@ -85,7 +99,8 @@ export default function FloppyDesk({
             disabled={!mountedDisk}
             aria-label="Eject current floppy disk"
           >
-            [⏏ EJECT]
+            <EjectIcon />
+            <span>EJECT</span>
           </button>
         </div>
       </div>
@@ -93,6 +108,7 @@ export default function FloppyDesk({
       <div className="disk-tray" role="list" aria-label="Available 3.5 inch floppy disks">
         {disks.map((disk) => {
           const isMounted = disk.id === mountedId;
+          const isRecommended = disk.id === recommendedId;
           const isArchive = disk.id === "archive";
           const needsPulse = isArchive && highlightNotch && writeProtected;
 
@@ -104,12 +120,19 @@ export default function FloppyDesk({
               onDragStart={(e) => handleDragStart(e, disk.id)}
               data-theme={disk.theme}
               className={`floppy-card ${isMounted ? "inserted" : ""} ${
-                needsPulse ? "pulse-notch" : ""
-              }`}
+                isRecommended && !isMounted ? "recommended" : ""
+              } ${needsPulse ? "pulse-notch" : ""}`}
             >
               <div className="floppy-top-bar">
-                <div className="floppy-shutter" aria-hidden="true" />
-                <span className="floppy-key-badge">KEY {disk.shortcut}</span>
+                <div className="floppy-shutter-track" aria-hidden="true">
+                  <div className="floppy-shutter" />
+                </div>
+                <div className="floppy-badges-right">
+                  {isRecommended && !isMounted && (
+                    <span className="floppy-cue-pill">NEXT</span>
+                  )}
+                  <span className="floppy-key-badge">KEY {disk.shortcut}</span>
+                </div>
               </div>
 
               <button
@@ -123,13 +146,13 @@ export default function FloppyDesk({
               >
                 <span className="floppy-label-head">
                   <span>{disk.serial}</span>
-                  <span>{isMounted ? "IN DRIVE A:" : "TAP / DRAG"}</span>
+                  <span>{isMounted ? "MOUNTED" : "TAP / DRAG"}</span>
                 </span>
                 <span className="floppy-name">{disk.label}</span>
                 <span className="floppy-sub">{disk.subtitle}</span>
                 <span className="floppy-status-line">
                   <span>{disk.badge}</span>
-                  <span>{isMounted ? "[MOUNTED]" : "[INSERT]"}</span>
+                  <span>{isMounted ? "[IN DRIVE A:]" : "[INSERT DISK]"}</span>
                 </span>
               </button>
 
@@ -152,7 +175,7 @@ export default function FloppyDesk({
                   </button>
                 ) : (
                   <span className="floppy-capacity">
-                    {disk.id === "url" ? "MAGNETIC" : "READ-ONLY"}
+                    {disk.id === "url" ? "MAGNETIC" : "SYSTEM ROM"}
                   </span>
                 )}
               </div>

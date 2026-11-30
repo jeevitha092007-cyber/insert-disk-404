@@ -3,43 +3,57 @@
   --font-mono: "Cascadia Mono", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
+  /* Hardware & Desk Tokens */
+  --desk-bg: #080a08;
+  --desk-grid: rgba(157, 255, 122, 0.035);
+  --chassis-top: #31362d;
+  --chassis-mid: #232720;
+  --chassis-bot: #171a15;
+  --chassis-edge: #4a5143;
+
   /* Default Phosphor Theme: Warm Amber CRT */
-  --crt-bg: #11130e;
-  --crt-bg-deep: #090b08;
-  --crt-surface: #181c14;
-  --crt-border: #3b4231;
-  --crt-text: #ffd480;
-  --crt-accent: #9dff7a;
-  --crt-dim: #9ba38c;
-  --crt-danger: #ff6e6e;
-  --crt-glow: rgba(255, 212, 128, 0.24);
-  --crt-accent-glow: rgba(157, 255, 122, 0.2);
+  --crt-bg: #12140e;
+  --crt-bg-deep: #080a07;
+  --crt-surface: #1a1e15;
+  --crt-surface-hi: #22271b;
+  --crt-border: #3d4533;
+  --crt-text: #ffd685;
+  --crt-accent: #a2ff7e;
+  --crt-dim: #9aa38a;
+  --crt-danger: #ff7070;
+  --crt-warn: #ffaa5e;
+  --crt-glow: rgba(255, 214, 133, 0.22);
+  --crt-accent-glow: rgba(162, 255, 126, 0.2);
 }
 
 [data-phosphor="green"] {
   --crt-bg: #0c140e;
-  --crt-bg-deep: #060a07;
-  --crt-surface: #111c14;
-  --crt-border: #2a4931;
+  --crt-bg-deep: #050906;
+  --crt-surface: #111d14;
+  --crt-surface-hi: #17271b;
+  --crt-border: #2c4c34;
   --crt-text: #9cff88;
-  --crt-accent: #ffdf85;
-  --crt-dim: #7ea885;
-  --crt-danger: #ff7676;
-  --crt-glow: rgba(156, 255, 136, 0.24);
-  --crt-accent-glow: rgba(255, 223, 133, 0.18);
+  --crt-accent: #ffe08a;
+  --crt-dim: #7ea886;
+  --crt-danger: #ff7878;
+  --crt-warn: #ffc069;
+  --crt-glow: rgba(156, 255, 136, 0.22);
+  --crt-accent-glow: rgba(255, 224, 138, 0.18);
 }
 
 [data-phosphor="paper"] {
-  --crt-bg: #16181c;
-  --crt-bg-deep: #0c0e11;
-  --crt-surface: #1f2329;
-  --crt-border: #434b57;
-  --crt-text: #eef1f5;
+  --crt-bg: #16191e;
+  --crt-bg-deep: #0b0d11;
+  --crt-surface: #1e232a;
+  --crt-surface-hi: #262c35;
+  --crt-border: #434c59;
+  --crt-text: #eff2f6;
   --crt-accent: #7ce8ff;
-  --crt-dim: #a1aab8;
-  --crt-danger: #ff7b89;
-  --crt-glow: rgba(238, 241, 245, 0.18);
-  --crt-accent-glow: rgba(124, 232, 255, 0.2);
+  --crt-dim: #9da7b5;
+  --crt-danger: #ff7e8c;
+  --crt-warn: #ffbe73;
+  --crt-glow: rgba(239, 242, 246, 0.16);
+  --crt-accent-glow: rgba(124, 232, 255, 0.18);
 }
 
 *,
@@ -53,9 +67,10 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #070907;
+  background: var(--desk-bg);
   color: var(--crt-text);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 

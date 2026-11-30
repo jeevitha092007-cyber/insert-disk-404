@@ -3,19 +3,19 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 /* 3.5" Floppy Drive Bay */
 .drive-bay {
-  background: linear-gradient(180deg, #252822 0%, #1a1d18 100%);
-  border: 2px solid #3c4236;
+  background: linear-gradient(180deg, #282c24 0%, #1c1f19 60%, #161814 100%);
+  border: 2px solid #42483b;
   border-radius: 14px;
   padding: 14px 18px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -4px 10px rgba(0, 0, 0, 0.65),
-    0 12px 30px rgba(0, 0, 0, 0.5);
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -5px 12px rgba(0, 0, 0, 0.7),
+    0 14px 34px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -28,32 +28,36 @@
   border-color: var(--crt-accent);
   box-shadow:
     0 0 0 2px var(--crt-accent-glow),
-    0 0 26px var(--crt-accent-glow),
-    inset 0 0 18px rgba(0, 0, 0, 0.7);
+    0 0 28px var(--crt-accent-glow),
+    inset 0 0 18px rgba(0, 0, 0, 0.75);
 }
 
 .drive-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
-  flex: 1 1 280px;
+  flex: 1 1 300px;
 }
 
 .drive-led-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #131611;
+  border: 1px solid #30352a;
 }
 
 .drive-led {
-  width: 12px;
+  width: 14px;
   height: 7px;
   border-radius: 2px;
-  background: #2f3329;
-  border: 1px solid #10120e;
-  transition: background 0.15s, box-shadow 0.15s;
+  background: #2b3026;
+  border: 1px solid #0b0d09;
+  transition: background 0.14s, box-shadow 0.14s;
 }
 
 .drive-led.mounted {
@@ -62,51 +66,57 @@
 }
 
 .drive-led.busy {
-  background: #ffcf5c;
-  box-shadow: 0 0 12px #ffcf5c;
+  background: #ffd15c;
+  box-shadow: 0 0 14px #ffd15c;
 }
 
 .drive-led-label {
   font-size: 9px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--crt-dim);
 }
 
 .drive-slot-wrap {
   flex: 1;
-  min-width: 180px;
+  min-width: 190px;
 }
 
 .drive-slot {
-  height: 20px;
+  height: 22px;
   border-radius: 4px;
-  background: #070807;
-  border: 1px solid #454b3e;
-  box-shadow: inset 0 4px 8px #000;
+  background: #060706;
+  border: 1px solid #484f41;
+  box-shadow: inset 0 5px 10px #000;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 0 12px;
 }
 
 .drive-slot-lip {
-  width: 44%;
-  height: 6px;
-  background: #171a15;
+  width: 38%;
+  height: 5px;
+  background: #191d16;
   border-radius: 2px;
-  border: 1px solid #2b3026;
+  border: 1px solid #2e3428;
+  transition: width 0.22s ease, background 0.22s ease, border-color 0.22s ease;
 }
 
 .drive-slot.has-disk .drive-slot-lip {
-  width: 82%;
+  width: 86%;
   height: 8px;
-  background: linear-gradient(90deg, #4f5848 0%, #86917d 50%, #4f5848 100%);
+  background: linear-gradient(90deg, #4b5444 0%, #8e9b84 50%, #4b5444 100%);
   border-color: var(--crt-accent);
 }
 
+.drive-slot.busy .drive-slot-lip {
+  box-shadow: 0 0 10px var(--crt-accent);
+}
+
 .drive-readout {
-  margin-top: 6px;
+  margin-top: 7px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -117,7 +127,16 @@
 
 .drive-readout strong {
   color: var(--crt-text);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.drive-mode-pill {
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid #3c4235;
+  background: #141712;
+  font-size: 10px;
+  letter-spacing: 0.06em;
 }
 
 .drive-controls {
@@ -127,32 +146,36 @@
 }
 
 .eject-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 40px;
   padding: 8px 14px;
   border-radius: 6px;
-  background: #2b2f27;
+  background: linear-gradient(180deg, #32372d 0%, #242820 100%);
   border: 1px solid #596050;
   color: var(--crt-text);
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #11130f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 #10120e;
   transition: transform 0.1s, background 0.15s, border-color 0.15s;
 }
 
 .eject-btn:hover:not(:disabled) {
-  background: #373c32;
+  background: linear-gradient(180deg, #3c4236 0%, #2b3027 100%);
   border-color: var(--crt-text);
 }
 
 .eject-btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #11130f;
+  box-shadow: 0 1px 0 #10120e;
 }
 
 .eject-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
@@ -165,46 +188,52 @@
 
 .floppy-card {
   position: relative;
-  border-radius: 10px 10px 8px 8px;
-  background: linear-gradient(155deg, #2b2f2a 0%, #1d201c 100%);
-  border: 1px solid #444a40;
-  padding: 10px 10px 12px;
+  border-radius: 10px 4px 8px 8px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, #2d322b 0%, #1c201b 100%);
+  border: 1px solid #484f43;
+  padding: 10px 11px 11px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 18px rgba(0, 0, 0, 0.45);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 10px 22px rgba(0, 0, 0, 0.48);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .floppy-card[data-theme="system"] {
-  --disk-stripe: #7cc6fe;
+  --disk-stripe: #56a8e8;
 }
 
 .floppy-card[data-theme="url"] {
-  --disk-stripe: #ffaf66;
+  --disk-stripe: #e88e42;
 }
 
 .floppy-card[data-theme="archive"] {
-  --disk-stripe: #9dff7a;
+  --disk-stripe: #5fb865;
 }
 
 .floppy-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: var(--disk-stripe);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.58);
 }
 
 .floppy-card.inserted {
   border-color: var(--crt-accent);
-  background: linear-gradient(155deg, #21261e 0%, #161914 100%);
-  box-shadow: 0 0 0 1px var(--crt-accent-glow), 0 4px 16px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(160deg, #22281f 0%, #151913 100%);
+  box-shadow: 0 0 0 1px var(--crt-accent-glow), 0 6px 18px rgba(0, 0, 0, 0.55);
 }
 
 .floppy-card.pulse-notch {
   border-color: var(--crt-danger);
-  box-shadow: 0 0 20px rgba(255, 110, 110, 0.35);
+  animation: notch-alert 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes notch-alert {
+  from { box-shadow: 0 0 10px rgba(255, 112, 112, 0.25); }
+  to { box-shadow: 0 0 24px rgba(255, 112, 112, 0.58); }
 }
 
 .floppy-top-bar {
@@ -212,17 +241,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding-right: 6px;
+}
+
+/* Brushed steel sliding shutter */
+.floppy-shutter-track {
+  width: 58%;
+  height: 24px;
+  border-radius: 3px;
+  background: #121411;
+  border: 1px solid #353a31;
+  padding: 1px;
+  overflow: hidden;
 }
 
 .floppy-shutter {
-  width: 56%;
-  height: 22px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #696e68 0%, #99a098 48%, #70766f 100%);
-  border: 1px solid #313430;
+  width: 84%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(100deg, #6b716a 0%, #a5aca4 45%, #757c74 100%);
+  border: 1px solid #30342f;
   position: relative;
-  overflow: hidden;
-  transition: transform 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .floppy-shutter::after {
@@ -231,46 +271,57 @@
   right: 7px;
   top: 3px;
   width: 11px;
-  height: 14px;
+  height: 12px;
   border-radius: 1px;
-  background: #232622;
+  background: #1d201c;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .floppy-card:hover .floppy-shutter,
 .floppy-card.inserted .floppy-shutter {
-  transform: translateX(4px);
+  transform: translateX(18%);
 }
 
 .floppy-key-badge {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--crt-dim);
-  background: #141612;
+  background: #131511;
   border: 1px solid #3c4236;
-  padding: 2px 7px;
+  padding: 3px 7px;
   border-radius: 4px;
+  letter-spacing: 0.06em;
 }
 
+/* Ruled Paper Sticker Label */
 .floppy-insert-btn {
   width: 100%;
   text-align: left;
-  background: #f0eadc;
-  color: #1c1f1a;
-  border: 1px solid #c5beae;
-  border-top: 5px solid var(--disk-stripe);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 21px,
+      rgba(120, 114, 98, 0.14) 22px
+    ),
+    #f2ecde;
+  color: #191c17;
+  border: 1px solid #c2bba9;
+  border-top: 6px solid var(--disk-stripe);
   border-radius: 4px;
-  padding: 10px 10px 9px;
+  padding: 9px 10px 8px;
   cursor: pointer;
   font-family: var(--font-mono);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 92px;
-  transition: background 0.15s, transform 0.1s;
+  min-height: 98px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: background-color 0.15s, transform 0.1s;
 }
 
 .floppy-insert-btn:hover {
-  background: #faf6eb;
+  background-color: #fbf7ec;
 }
 
 .floppy-insert-btn:active {
@@ -282,15 +333,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
-  color: #54594f;
-  letter-spacing: 0.04em;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #5b6055;
+  letter-spacing: 0.05em;
 }
 
 .floppy-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: #121410;
+  color: #11130f;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -298,20 +350,21 @@
 
 .floppy-sub {
   font-size: 11px;
-  color: #42463d;
+  color: #464b41;
   line-height: 1.35;
 }
 
 .floppy-status-line {
   margin-top: auto;
   padding-top: 6px;
-  border-top: 1px dashed #b9b1a0;
+  border-top: 1px dashed #b2aa97;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 10px;
   font-weight: 700;
-  color: #28361f;
+  color: #25331d;
+  letter-spacing: 0.03em;
 }
 
 .floppy-footer {
@@ -340,7 +393,7 @@
   font-weight: 700;
   cursor: pointer;
   border: 1px solid #596050;
-  background: #141712;
+  background: #131611;
   color: var(--crt-text);
   transition: border-color 0.15s, background 0.15s;
 }
@@ -386,6 +439,27 @@
   }
 
   .floppy-insert-btn {
-    min-height: 76px;
+    min-height: 82px;
   }
+}
+
+
+.floppy-badges-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.floppy-cue-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--crt-bg-deep);
+  background: var(--crt-accent);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.floppy-card.recommended {
+  border-color: rgba(162, 255, 126, 0.55);
 }
