@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { playScan } from "./audio/retroSynth";
+import { playHeadMove, playScan } from "./audio/retroSynth";
 import { hashString } from "./utils/urlStory";
 import "./Defrag.css";
 
@@ -150,6 +150,7 @@ export default function Defrag({ path, shardLines, alreadyRepaired, onDone, onEx
     else return;
 
     e.preventDefault();
+    if (next !== cursor) playHeadMove();
     setCursor(next);
     cells.current[next]?.focus();
   }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { playClick } from "../audio/retroSynth";
 import { analyzeBrokenUrl } from "../utils/urlStory";
 
 export default function WayfinderModal({ path, onClose, onGoPath }) {
@@ -26,6 +27,7 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
   }
 
   function handleCopyUrl() {
+    playClick();
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
         .writeText(window.location.href)
@@ -53,7 +55,10 @@ export default function WayfinderModal({ path, onClose, onGoPath }) {
           <button
             type="button"
             className="term-btn"
-            onClick={onClose}
+            onClick={() => {
+              playClick();
+              onClose();
+            }}
             aria-label="Close Wayfinder"
           >
             [ESC] CLOSE

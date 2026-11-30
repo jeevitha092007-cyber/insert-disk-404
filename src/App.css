@@ -1181,3 +1181,38 @@
 .story-archive-box .file-content {
   max-height: 230px;
 }
+
+
+/* Calm Static SFX Indicator Bars (only lit during sound playback) */
+.sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sfx-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.sfx-bars span {
+  width: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  opacity: 0.45;
+  transition: height 0.1s ease, opacity 0.1s ease;
+}
+
+.sfx-bars span:nth-child(1) { height: 4px; }
+.sfx-bars span:nth-child(2) { height: 8px; }
+.sfx-bars span:nth-child(3) { height: 6px; }
+
+.sfx-btn.active .sfx-bars span {
+  opacity: 0.85;
+}
+
+.sfx-btn.pulsing .sfx-bars span:nth-child(1) { height: 9px; opacity: 1; }
+.sfx-btn.pulsing .sfx-bars span:nth-child(2) { height: 10px; opacity: 1; }
+.sfx-btn.pulsing .sfx-bars span:nth-child(3) { height: 8px; opacity: 1; }

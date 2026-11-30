@@ -11,10 +11,12 @@ import {
   playEject,
   playError,
   playInsert,
+  playKeyTick,
   playNotch,
   playRestore,
   setSynthMuted,
   stopTapeLoop,
+  subscribeAudioActivity,
 } from "./audio/retroSynth";
 import {
   analyzeBrokenUrl,
@@ -182,6 +184,7 @@ export default function App() {
 
   const [phosphor, setPhosphor] = useState("amber");
   const [muted, setMuted] = useState(false);
+  const [audioPulse, setAudioPulse] = useState(false);
   const [degaussing, setDegaussing] = useState(false);
 
   const [screen, setScreen] = useState("boot");
@@ -389,6 +392,19 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, [screen, progress]);
+
+  useEffect(() => {
+    let pulseTimer = null;
+    const unsub = subscribeAudioActivity(() => {
+      setAudioPulse(true);
+      if (pulseTimer) clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => setAudioPulse(false), 180);
+    });
+    return () => {
+      unsub();
+      if (pulseTimer) clearTimeout(pulseTimer);
+    };
+  }, []);
 
   useEffect(() => {
     document.title = isHome
@@ -620,11 +636,18 @@ export default function App() {
 
               <button
                 type="button"
-                className={`hw-btn standalone ${!muted ? "active" : ""}`}
+                className={`hw-btn standalone sfx-btn ${!muted ? "active" : ""} ${
+                  audioPulse ? "pulsing" : ""
+                }`}
                 onClick={toggleMute}
                 aria-pressed={!muted}
               >
-                {muted ? "SFX: OFF" : "SFX: ON"}
+                <span className="sfx-bars" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>{muted ? "SFX: OFF" : "SFX: ON"}</span>
               </button>
               <button
                 type="button"
@@ -1056,7 +1079,10 @@ Insert Disk 2 (${story.dosName}) and run DEFRAG.EXE first.`
                         className="dos-prompt-input"
                         type="text"
                         value={cmdInput}
-                        onChange={(e) => setCmdInput(e.target.value)}
+                        onChange={(e) => {
+                          playKeyTick();
+                          setCmdInput(e.target.value);
+                        }}
                         placeholder="HELP · DIR · DISK 1/2/3 · DEFRAG · UNLOCK · RESTORE · WAYFINDER"
                         autoComplete="off"
                         spellCheck={false}
