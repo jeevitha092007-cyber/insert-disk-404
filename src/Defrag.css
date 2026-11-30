@@ -260,18 +260,122 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 480px) {
+  .defrag {
+    padding: 4px 0;
+    gap: 8px;
+  }
+
+  .defrag-header h2 {
+    font-size: 14px;
+  }
+
+  .defrag-coords {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+
+  .signal-meter {
+    font-size: 10.5px;
+    gap: 8px;
+  }
+
+  .signal-track {
+    max-width: 100%;
+  }
+
+  .defrag-layout {
+    gap: 12px;
+  }
+
+  /* Platter centered so it doesn't overflow */
+  .platter-frame {
+    justify-self: center;
+    padding: 6px 8px 8px 6px;
+  }
+
+  /* 38px cells — fits 6 × 38 + 5 × 5gap = 253px + rulers inside ~300px */
   .sector-ruler,
   .grid {
     grid-template-columns: repeat(6, 38px);
+    gap: 4px;
   }
 
   .track-ruler {
     grid-template-rows: repeat(6, 38px);
+    gap: 4px;
   }
 
   .cell {
     width: 38px;
     height: 38px;
+    font-size: 14px;
+  }
+
+  .platter-frame {
+    grid-template-columns: 20px auto;
+  }
+
+  /* Sidebar below platter */
+  .defrag-sidebar {
+    gap: 8px;
+  }
+
+  .shard-pips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .shard-pip {
+    font-size: 10px;
+    padding: 4px 5px;
+  }
+
+  .note {
+    font-size: 12px;
+  }
+
+  .recovered {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .defrag-actions {
+    gap: 7px;
+  }
+}
+
+/* 360 px and narrower: shrink cells further */
+@media (max-width: 360px) {
+  .sector-ruler,
+  .grid {
+    grid-template-columns: repeat(6, 33px);
+    gap: 3px;
+  }
+
+  .track-ruler {
+    grid-template-rows: repeat(6, 33px);
+    gap: 3px;
+  }
+
+  .cell {
+    width: 33px;
+    height: 33px;
+    font-size: 13px;
+    border-radius: 3px;
+  }
+
+  .platter-frame {
+    grid-template-columns: 18px auto;
+    padding: 4px 6px 6px 4px;
+    gap: 3px;
+  }
+
+  .sector-ruler {
+    font-size: 9px;
+  }
+
+  .track-ruler {
+    font-size: 9px;
   }
 }

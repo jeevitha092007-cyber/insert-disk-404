@@ -5,6 +5,7 @@ import FloppyDesk from "./components/FloppyDesk";
 import RecoveredArtifact from "./components/RecoveredArtifact";
 import WayfinderModal from "./components/WayfinderModal";
 import {
+  unlockSynth,
   playBoot,
   playClick,
   playDegauss,
@@ -263,10 +264,15 @@ export default function App() {
       return next;
     });
   }, []);
-
-  const unmuteAudio = useCallback(() => {
+  const unmuteAudio = useCallback(async () => {
     setMuted(false);
     setSynthMuted(false);
+
+  const ready = await unlockSynth();
+
+  if (ready) {
+    playBoot();
+  }
   }, []);
 
   const triggerDegauss = useCallback(() => {
@@ -405,6 +411,19 @@ export default function App() {
       if (pulseTimer) clearTimeout(pulseTimer);
     };
   }, []);
+  useEffect(() => {
+  const unlockAudio = () => {
+    unlockSynth();
+  };
+
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
+
+  return () => {
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("keydown", unlockAudio);
+  };
+}, []);
 
   useEffect(() => {
     document.title = isHome
@@ -840,11 +859,16 @@ export default function App() {
                               <button
                                 type="button"
                                 className="term-btn primary"
-                                onClick={() => {
-                                  playBoot();
-                                  setScreen("explorer");
-                                  setStatusMsg("EXPLORING A:\\SYSTEM_404.DSK");
-                                }}
+                                onClick={async () => {
+                                 const ready = await unlockSynth();
+
+                                     if (ready) {
+                                       playBoot();
+                                      }
+
+                                   setScreen("explorer");
+                                   setStatusMsg("EXPLORING A:\\SYSTEM_404.DSK");
+                                  }}
                               >
                                 [ ENTER SYSTEM ]
                               </button>
@@ -853,6 +877,7 @@ export default function App() {
                                 className="term-btn"
                                 onClick={() => insertDisk("url")}
                               >
+                              
                                 [ INSERT {story.dosName} ]
                               </button>
                               <button

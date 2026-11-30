@@ -443,6 +443,109 @@
   }
 }
 
+/* ─── Mobile: 320–480 px ─────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+
+  /* Hardware deck wrapper */
+  .hardware-deck {
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  /* Drive bay panel */
+  .drive-bay {
+    padding: 10px 11px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+
+  /* Drive left side: stack LED + slot vertically when cramped */
+  .drive-left {
+    flex: 1 1 100%;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Slot fill to full width */
+  .drive-slot-wrap {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .drive-readout {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  /* Eject button: compact */
+  .eject-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  /* Floppy cards: stacked (already 1-col at 780px) */
+  .disk-tray {
+    gap: 9px;
+  }
+
+  .floppy-card {
+    padding: 8px 9px 9px;
+    gap: 7px;
+  }
+
+  /* Sticker label */
+  .floppy-insert-btn {
+    min-height: 78px;
+    padding: 7px 8px 7px;
+  }
+
+  .floppy-name {
+    font-size: 12.5px;
+  }
+
+  .floppy-sub {
+    font-size: 10.5px;
+  }
+
+  .floppy-label-head {
+    font-size: 9px;
+  }
+
+  /* Shutter track: slightly narrower */
+  .floppy-shutter-track {
+    width: 52%;
+  }
+
+  /* Floppy footer: notch button compact */
+  .floppy-footer {
+    min-height: 24px;
+    gap: 5px;
+  }
+
+  .notch-btn {
+    font-size: 9.5px;
+    padding: 3px 6px;
+    min-height: 24px;
+    gap: 4px;
+  }
+
+  .floppy-capacity {
+    font-size: 9.5px;
+  }
+
+  .floppy-key-badge {
+    font-size: 9.5px;
+    padding: 2px 5px;
+  }
+
+  .floppy-cue-pill {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+}
+
 
 .floppy-badges-right {
   display: flex;

@@ -1216,3 +1216,366 @@
 .sfx-btn.pulsing .sfx-bars span:nth-child(1) { height: 9px; opacity: 1; }
 .sfx-btn.pulsing .sfx-bars span:nth-child(2) { height: 10px; opacity: 1; }
 .sfx-btn.pulsing .sfx-bars span:nth-child(3) { height: 8px; opacity: 1; }
+
+/* ─── Mobile: 320–480 px ─────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+
+  /* Workstation outer shell */
+  .workstation {
+    padding: 8px 6px 20px;
+    justify-content: flex-start;
+  }
+
+  .rig {
+    width: 100%;
+  }
+
+  /* Monitor chassis */
+  .monitor-chassis {
+    padding: 8px 8px 12px;
+    border-radius: 14px;
+  }
+
+  /* Bezel top bar: allow wrapping, shrink buttons */
+  .monitor-bezel-top {
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 1px 2px;
+  }
+
+  .brand-plate {
+    font-size: 10px;
+    gap: 7px;
+  }
+
+  .hw-controls {
+    gap: 4px;
+  }
+
+  .hw-group {
+    padding: 1px;
+    gap: 1px;
+  }
+
+  .hw-btn {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .hw-btn.standalone {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  /* CRT bezel well & screen */
+  .crt-bezel-well {
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .crt-screen {
+    min-height: 0;
+    padding: 10px 10px 12px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+
+  /* Inner content stack */
+  .crt-inner {
+    gap: 10px;
+  }
+
+  /* OS top bar */
+  .os-topline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .os-badges {
+    gap: 6px;
+  }
+
+  .badge-404,
+  .badge-200 {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .os-nav-links {
+    gap: 5px;
+  }
+
+  /* Mission progress rail: single column */
+  .mission-rail {
+    gap: 5px;
+  }
+
+  .mission-step {
+    padding: 5px 8px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .step-num {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+
+  /* Boot view */
+  .boot-view,
+  .home-view,
+  .ending-view {
+    padding: 6px 0;
+    gap: 10px;
+  }
+
+  .kicker-line {
+    font-size: 10px;
+  }
+
+  .hero-title {
+    font-size: clamp(20px, 7vw, 28px);
+  }
+
+  .lead-copy {
+    font-size: 12.5px;
+  }
+
+  /* POST telemetry card */
+  .post-card {
+    padding: 10px;
+    gap: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  /* Buttons */
+  .term-btn,
+  .term-link {
+    font-size: 11.5px;
+    padding: 6px 12px;
+    min-height: 36px;
+  }
+
+  .btn-row {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .btn-row .term-btn,
+  .btn-row .term-link {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Quick rescue bar */
+  .quick-rescue-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  /* Explorer head */
+  .explorer-head {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .explorer-head h2 {
+    font-size: 14px;
+  }
+
+  /* File table: NAME + SIZE only on tiny screens */
+  .file-head,
+  .file-row {
+    grid-template-columns: minmax(0, 1fr) 58px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  /* Hide TYPE badge column (3rd col) and STATUS badge (4th col) */
+  .file-col-type {
+    display: none;
+  }
+
+  /* 3rd and 4th <span> children inside each row are size & status */
+  .file-head > span:nth-child(3),
+  .file-head > span:nth-child(4),
+  .file-row > span:nth-child(3),
+  .file-row > span:nth-child(4) {
+    display: none;
+  }
+
+  .file-badge {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+
+  /* File viewer */
+  .file-view-head h2 {
+    font-size: 14px;
+  }
+
+  .file-content {
+    font-size: 12px;
+    padding: 12px;
+    max-height: 220px;
+  }
+
+  /* Artifact card */
+  .artifact-ascii {
+    font-size: 10px;
+    padding: 8px 10px;
+    overflow-x: auto;
+  }
+
+  .artifact-meta {
+    font-size: 12px;
+  }
+
+  /* Ending: top header + tabs */
+  .ending-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .artifact-tabs {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* Tape deck EQ */
+  .tape-deck {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .tape-eq {
+    height: 24px;
+    gap: 3px;
+  }
+
+  .tape-deck-head {
+    font-size: 10.5px;
+  }
+
+  /* Restore progress */
+  .restore-box {
+    padding: 14px 3%;
+    gap: 10px;
+  }
+
+  .restore-box h2 {
+    font-size: 15px;
+  }
+
+  .restore-track {
+    max-width: 100%;
+  }
+
+  /* Home directory grid */
+  .home-grid {
+    gap: 7px;
+  }
+
+  .story-tile {
+    padding: 10px;
+    gap: 5px;
+  }
+
+  .story-tile strong {
+    font-size: 12px;
+  }
+
+  .story-tile p {
+    font-size: 11px;
+  }
+
+  /* Custom URL form */
+  .custom-url-form {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .custom-url-form input {
+    width: 100%;
+    flex: none;
+  }
+
+  /* DOS prompt bar */
+  .crt-bottom {
+    gap: 6px;
+  }
+
+  .dos-prompt-form {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .dos-prompt-input {
+    font-size: 12px;
+  }
+
+  .os-statusline {
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  /* Wayfinder modal */
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-height: 92vh;
+    padding: 14px 14px;
+    border-radius: 12px 12px 10px 10px;
+    gap: 12px;
+  }
+
+  .modal-head h2 {
+    font-size: 16px;
+  }
+
+  .wf-path {
+    font-size: 12.5px;
+  }
+
+  .wf-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .wf-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .wf-actions .term-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wf-form-row input {
+    flex: none;
+    width: 100%;
+  }
+
+  /* Workstation footer */
+  .workstation-footer {
+    font-size: 10px;
+    margin-top: 10px;
+  }
+}
