@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
+import Defrag from "./Defrag";
 
 const VARIANTS = [
   {
@@ -47,8 +47,10 @@ The disk refused to shut down.
 YOUR MISSION:
 1. Explore the folders.
 2. Read the files.
-3. Find the missing file's backup.
-4. Restore the memory.
+3. Repair the damaged message
+   with DEFRAG.EXE.
+4. Find the missing file's backup.
+5. Restore the memory.
 
 There is always a way home.
 
@@ -76,6 +78,9 @@ Searching temporary memory...
 ONE BACKUP DETECTED.
 
 Location: RECYCLE BIN
+
+DAMAGED SECTORS DETECTED.
+Run DEFRAG.EXE to repair them.
 
 Someone tried to delete this file.
 But the computer refused.
@@ -119,6 +124,7 @@ C:\\ROOT
   SYSTEM.LOG
   WHO_WAS_HERE.TXT
   ROUTE.MAP
+  DEFRAG.EXE
 
 C:\\RECYCLE
   DRAFT_01.TMP
@@ -129,7 +135,15 @@ C:\\HIDDEN
 
 SUGGESTION:
 Read the system log.
+Run DEFRAG.EXE.
 Then inspect the RECYCLE BIN.`
+    },
+    {
+      folder: "root",
+      name: "DEFRAG.EXE",
+      type: "EXE",
+      size: "12 KB",
+      content: ""
     },
     {
       folder: "recycle",
@@ -224,6 +238,7 @@ export default function App() {
   const [folder, setFolder] = useState("root");
   const [openName, setOpenName] = useState(null);
   const [hiddenFound, setHiddenFound] = useState(false);
+  const [defragDone, setDefragDone] = useState(false);
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState(
     "SYSTEM READY. AWAITING INPUT."
@@ -244,11 +259,17 @@ export default function App() {
   }
 
   function open(file) {
+    if (file.name === "DEFRAG.EXE") {
+      setScreen("defrag");
+      setMessage("DEFRAG.EXE RUNNING");
+      return;
+    }
+
     setOpenName(file.name);
     setScreen("file");
     setMessage("READING " + file.name);
 
-    if (file.name === "message_from_user.txt") {
+    if (file.name === "message_from_user.txt" && defragDone) {
       setHiddenFound(true);
       setMessage("FINAL MESSAGE DISCOVERED");
     }
@@ -274,6 +295,7 @@ export default function App() {
     setFolder("root");
     setOpenName(null);
     setHiddenFound(false);
+    setDefragDone(false);
     setProgress(0);
     setMessage("SYSTEM READY. AWAITING INPUT.");
   }
@@ -282,6 +304,13 @@ export default function App() {
     document.title =
       path === "/" ? "Working Directory" : "INSERT DISK 404 - " + path;
   }, [path]);
+
+  // Keep the status bar honest whenever we land on the file list
+  useEffect(() => {
+    if (screen === "explorer") {
+      setMessage(defragDone ? "DISK REPAIRED" : "FILE EXPLORER");
+    }
+  }, [screen]);
 
   useEffect(() => {
     if (screen !== "restoring") return;
@@ -490,7 +519,11 @@ export default function App() {
           <section className="file-view">
             <h2>{openFile.name}</h2>
 
-            <pre>{openFile.content}</pre>
+            <pre>
+              {openFile.name === "message_from_user.txt" && !defragDone
+                ? "SECTORS DAMAGED.\n\nThis file is broken into pieces.\nRun DEFRAG.EXE in the ROOT folder to repair it."
+                : openFile.content}
+            </pre>
 
             {openFile.name === "last_copy.bak" && (
               <>
@@ -515,6 +548,17 @@ export default function App() {
               [ BACK TO FILES ]
             </button>
           </section>
+        )}
+
+        {screen === "defrag" && (
+          <Defrag
+            path={path}
+            onDone={() => {
+              setDefragDone(true);
+              setMessage("DISK REPAIRED");
+            }}
+            onExit={() => setScreen("explorer")}
+          />
         )}
 
         {screen === "restoring" && (
@@ -551,7 +595,8 @@ export default function App() {
             </p>
 
             <p>
-              The computer finally stopped waiting.
+              {path} was never lost. It was waiting for
+              someone to ask for it.
             </p>
 
             <p>

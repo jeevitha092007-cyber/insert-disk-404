@@ -1,0 +1,27 @@
+.defrag { padding: 32px 6%; min-height: 400px; }
+.defrag h2 { margin-bottom: 12px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  max-width: 420px;
+  margin: 20px 0;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-height: 44px;
+  padding: 0;
+  font-size: 18px;
+  border-color: #525b3d;
+}
+
+.cell.cold { color: #a0a692; }
+.cell.warm { color: #ffcf7b; border-color: #ffcf7b; }
+.cell.hot { color: #ff6868; border-color: #ff6868; }
+.cell.found { color: #171a15; background: #9dff7a; border-color: #9dff7a; }
+
+.note { color: #9dff7a; min-height: 24px; }
+.recovered { color: #b6d59c; white-space: pre-wrap; line-height: 1.8; margin: 16px 0; }
+.defrag button:not(.cell) { margin: 8px 8px 8px 0; }
