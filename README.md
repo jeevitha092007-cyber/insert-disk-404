@@ -1,29 +1,82 @@
-# Insert Disk 404
+# INSERT DISK 404 — THE LAST FILE 💾
 
-A 404 page for the haX.baby 404 Hackathon (brief 04-C, Insert Disk 404).
-An old disk boots with one missing file: the URL you asked for. Inspect the
-surviving files, read the hidden message, and restore the file to get home.
+> Lost something? Insert the disk. Recover the forgotten.
 
-## Run it
+**INSERT DISK 404** is an interactive, retro-inspired 404 error experience that transforms a missing webpage into a mysterious floppy-disk recovery adventure.
+
+Instead of displaying a boring error message, users enter a nostalgic computer workstation, explore files, interact with a virtual floppy disk, and uncover the story hidden inside a lost system.
+
+## 🌐 Live Demo
+
+[Explore INSERT DISK 404](https://insert-disk-404.vercel.app)
+
+**Try the experience:**  
+[Open a broken link](https://insert-disk-404.vercel.app/this-does-not-exist)
+
+## ✨ Features
+
+- **Retro Computer Experience:** A nostalgic workstation-inspired interface.
+- **Interactive Floppy Disk:** Explore a virtual floppy-disk environment.
+- **File Exploration:** Discover hidden files and interact with the system.
+- **Recovery Experience:** Uncover the story behind the missing file.
+- **Retro Sound Effects:** Synthesized audio interactions.
+- **Interactive UI:** Buttons, animations, and system-style interactions.
+- **Custom 404 Handling:** Designed to display the experience when visitors encounter a genuinely missing page.
+
+## 🛠️ Tech Stack
+
+- React
+- Vite
+- JavaScript
+- CSS
+- Web Audio API
+- Vercel
+
+## 🚀 Run Locally
+
+Clone the repository:
+
+```bash
+git clone https://github.com/jeevitha092007-cyber/insert-disk-404.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd insert-disk-404
+```
+
+Install dependencies:
+
+```bash
 npm install
-npm run dev      # local
-npm run build    # production build
+```
 
-## Try it
-Open any broken link, for example /side-b/mixtape.
-The story changes slightly with the broken URL.
+Start the development server:
 
-## Controls
-Up/Down move, Enter opens, 1 2 3 open folders, Esc goes back, H goes home.
-Mouse and touch work too. RETURN HOME is always visible.
+```bash
+npm run dev
+```
 
-## How the real 404 works
-404.html is built next to index.html (see vite.config.js). On Vercel,
-a URL with no file gets 404.html with an HTTP 404 status. Do not add
-rewrites in vercel.json.
+Build for production:
 
-## Built with
-React, Vite, plain CSS. No external fonts or scripts.
+```bash
+npm run build
+```
 
-## AI disclosure
-See AI_USED.md.
+## 🎯 Project Motivation
+
+The idea was simple: What if a 404 error wasn't the end of the journey, but the beginning of an adventure?
+
+This project experiments with creative error-page design, interactive storytelling, retro aesthetics, and playful user experiences.
+
+## 👩‍💻 Built By
+
+**Jeevitha R**  
+Computer Science Engineering Student
+
+GitHub: [@jeevitha092007-cyber](https://github.com/jeevitha092007-cyber)
+
+---
+
+*Some files are lost. Some memories remain. Insert disk to continue.* 💾
