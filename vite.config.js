@@ -9,8 +9,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: resolve(__dirname, "index.html"),
-        notfound: resolve(__dirname, "404.html"),
+        main: resolve(import.meta.dirname, "index.html"),
+        notfound: resolve(import.meta.dirname, "404.html"),
       },
     },
   },

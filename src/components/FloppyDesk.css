@@ -1,0 +1,391 @@
+.hardware-deck {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* 3.5" Floppy Drive Bay */
+.drive-bay {
+  background: linear-gradient(180deg, #252822 0%, #1a1d18 100%);
+  border: 2px solid #3c4236;
+  border-radius: 14px;
+  padding: 14px 18px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.65),
+    0 12px 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.drive-bay.drag-over {
+  border-color: var(--crt-accent);
+  box-shadow:
+    0 0 0 2px var(--crt-accent-glow),
+    0 0 26px var(--crt-accent-glow),
+    inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.drive-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.drive-led-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.drive-led {
+  width: 12px;
+  height: 7px;
+  border-radius: 2px;
+  background: #2f3329;
+  border: 1px solid #10120e;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.drive-led.mounted {
+  background: var(--crt-accent);
+  box-shadow: 0 0 8px var(--crt-accent);
+}
+
+.drive-led.busy {
+  background: #ffcf5c;
+  box-shadow: 0 0 12px #ffcf5c;
+}
+
+.drive-led-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--crt-dim);
+}
+
+.drive-slot-wrap {
+  flex: 1;
+  min-width: 180px;
+}
+
+.drive-slot {
+  height: 20px;
+  border-radius: 4px;
+  background: #070807;
+  border: 1px solid #454b3e;
+  box-shadow: inset 0 4px 8px #000;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.drive-slot-lip {
+  width: 44%;
+  height: 6px;
+  background: #171a15;
+  border-radius: 2px;
+  border: 1px solid #2b3026;
+}
+
+.drive-slot.has-disk .drive-slot-lip {
+  width: 82%;
+  height: 8px;
+  background: linear-gradient(90deg, #4f5848 0%, #86917d 50%, #4f5848 100%);
+  border-color: var(--crt-accent);
+}
+
+.drive-readout {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--crt-dim);
+}
+
+.drive-readout strong {
+  color: var(--crt-text);
+  font-weight: 600;
+}
+
+.drive-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eject-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #2b2f27;
+  border: 1px solid #596050;
+  color: var(--crt-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 #11130f;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s;
+}
+
+.eject-btn:hover:not(:disabled) {
+  background: #373c32;
+  border-color: var(--crt-text);
+}
+
+.eject-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #11130f;
+}
+
+.eject-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Desk Tray of 3.5" Floppy Disks */
+.disk-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.floppy-card {
+  position: relative;
+  border-radius: 10px 10px 8px 8px;
+  background: linear-gradient(155deg, #2b2f2a 0%, #1d201c 100%);
+  border: 1px solid #444a40;
+  padding: 10px 10px 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.floppy-card[data-theme="system"] {
+  --disk-stripe: #7cc6fe;
+}
+
+.floppy-card[data-theme="url"] {
+  --disk-stripe: #ffaf66;
+}
+
+.floppy-card[data-theme="archive"] {
+  --disk-stripe: #9dff7a;
+}
+
+.floppy-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--disk-stripe);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+}
+
+.floppy-card.inserted {
+  border-color: var(--crt-accent);
+  background: linear-gradient(155deg, #21261e 0%, #161914 100%);
+  box-shadow: 0 0 0 1px var(--crt-accent-glow), 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.floppy-card.pulse-notch {
+  border-color: var(--crt-danger);
+  box-shadow: 0 0 20px rgba(255, 110, 110, 0.35);
+}
+
+.floppy-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.floppy-shutter {
+  width: 56%;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #696e68 0%, #99a098 48%, #70766f 100%);
+  border: 1px solid #313430;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.floppy-shutter::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 3px;
+  width: 11px;
+  height: 14px;
+  border-radius: 1px;
+  background: #232622;
+}
+
+.floppy-card:hover .floppy-shutter,
+.floppy-card.inserted .floppy-shutter {
+  transform: translateX(4px);
+}
+
+.floppy-key-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--crt-dim);
+  background: #141612;
+  border: 1px solid #3c4236;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.floppy-insert-btn {
+  width: 100%;
+  text-align: left;
+  background: #f0eadc;
+  color: #1c1f1a;
+  border: 1px solid #c5beae;
+  border-top: 5px solid var(--disk-stripe);
+  border-radius: 4px;
+  padding: 10px 10px 9px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 92px;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.floppy-insert-btn:hover {
+  background: #faf6eb;
+}
+
+.floppy-insert-btn:active {
+  transform: scale(0.99);
+}
+
+.floppy-label-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #54594f;
+  letter-spacing: 0.04em;
+}
+
+.floppy-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #121410;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.floppy-sub {
+  font-size: 11px;
+  color: #42463d;
+  line-height: 1.35;
+}
+
+.floppy-status-line {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed #b9b1a0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #28361f;
+}
+
+.floppy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 28px;
+}
+
+.floppy-capacity {
+  font-size: 10px;
+  color: var(--crt-dim);
+  letter-spacing: 0.06em;
+}
+
+.notch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #596050;
+  background: #141712;
+  color: var(--crt-text);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.notch-btn.locked {
+  border-color: var(--crt-danger);
+  color: var(--crt-danger);
+}
+
+.notch-btn.writable {
+  border-color: var(--crt-accent);
+  color: var(--crt-accent);
+}
+
+.notch-switch {
+  width: 20px;
+  height: 10px;
+  border-radius: 2px;
+  background: #0a0c09;
+  border: 1px solid currentColor;
+  position: relative;
+  display: inline-block;
+}
+
+.notch-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 6px;
+  background: currentColor;
+  transition: transform 0.15s ease;
+}
+
+.notch-btn.writable .notch-switch::after {
+  transform: translateX(8px);
+}
+
+@media (max-width: 780px) {
+  .disk-tray {
+    grid-template-columns: 1fr;
+  }
+
+  .floppy-insert-btn {
+    min-height: 76px;
+  }
+}

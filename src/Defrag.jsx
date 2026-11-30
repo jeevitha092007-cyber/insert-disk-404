@@ -1,50 +1,75 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { playScan } from "./audio/retroSynth";
+import { hashString } from "./utils/urlStory";
 import "./Defrag.css";
 
 const SIZE = 6;
-const FRAGMENTS = 3;
+const SHARD_COUNT = 3;
+const STATIC_COUNT = 3;
 
-const LINES = [
-  "...a missing page is somebody asking for a place...",
-  "...that the web forgot to keep...",
-  "...and somebody always asks again.",
-];
+function buildPlatterMap(path) {
+  let s = hashString(path || "/") || 1;
+  const taken = new Set();
+  const nextCell = () => {
+    while (true) {
+      s = (Math.imul(s, 48271) + 1) >>> 0;
+      const cell = s % (SIZE * SIZE);
+      if (!taken.has(cell)) {
+        taken.add(cell);
+        return cell;
+      }
+    }
+  };
 
-// The broken URL decides where the fragments hide,
-// so every broken link plays a little differently.
-function placeFragments(path) {
-  let s = 7;
-  for (const ch of path) s = (s * 31 + ch.charCodeAt(0)) % 2147483647;
-  s = s || 1;
-  const cells = [];
-  while (cells.length < FRAGMENTS) {
-    s = (s * 48271) % 2147483647;
-    const cell = s % (SIZE * SIZE);
-    if (!cells.includes(cell)) cells.push(cell);
-  }
-  return cells;
+  const shards = Array.from({ length: SHARD_COUNT }, nextCell);
+  const statics = Array.from({ length: STATIC_COUNT }, nextCell);
+  return { shards, statics };
 }
 
-function distance(a, b) {
+function manhattan(a, b) {
   return (
     Math.abs(Math.floor(a / SIZE) - Math.floor(b / SIZE)) +
     Math.abs((a % SIZE) - (b % SIZE))
   );
 }
 
-const SYMBOL = { found: "#", hot: "!", warm: "~", cold: "-" };
+function compassHint(from, to) {
+  const dr = Math.floor(to / SIZE) - Math.floor(from / SIZE);
+  const dc = (to % SIZE) - (from % SIZE);
+  const ns = dr < 0 ? "NORTH" : dr > 0 ? "SOUTH" : "";
+  const ew = dc < 0 ? "WEST" : dc > 0 ? "EAST" : "";
+  return [ns, ew].filter(Boolean).join("-") || "HERE";
+}
 
-export default function Defrag({ path, onDone, onExit }) {
-  const spots = useMemo(() => placeFragments(path), [path]);
-  const [scanned, setScanned] = useState({});
+const SYMBOL = {
+  found: "#",
+  hot: "!",
+  warm: "~",
+  cold: "-",
+  bad: "X",
+};
+
+export default function Defrag({ path, shardLines, alreadyRepaired, onDone, onExit }) {
+  const { shards, statics } = useMemo(() => buildPlatterMap(path), [path]);
+  const [scanned, setScanned] = useState(() => {
+    if (!alreadyRepaired) return {};
+    return Object.fromEntries(shards.map((idx) => [idx, "found"]));
+  });
   const [cursor, setCursor] = useState(0);
   const [note, setNote] = useState(
-    "Find 3 hidden fragments. Move with the arrow keys or tap a sector. Press Enter to scan."
+    alreadyRepaired
+      ? "ALL SECTORS PREVIOUSLY REPAIRED. Magnetic index intact."
+      : "Locate 3 lost shards (#). Avoid static traps (X). Arrow keys + Enter or tap."
   );
+
   const cells = useRef([]);
 
-  const foundList = spots.filter((i) => scanned[i] === "found");
-  const done = foundList.length === FRAGMENTS;
+  const foundList = shards
+    .map((spot, index) => (scanned[spot] === "found" ? shardLines[index] : null))
+    .filter(Boolean);
+
+  const done = foundList.length === SHARD_COUNT;
+  const pct = Math.round((foundList.length / SHARD_COUNT) * 100);
 
   useEffect(() => {
     cells.current[0]?.focus();
@@ -52,7 +77,10 @@ export default function Defrag({ path, onDone, onExit }) {
 
   useEffect(() => {
     function onKey(e) {
-      if (e.key === "Escape") onExit();
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onExit();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -60,82 +88,164 @@ export default function Defrag({ path, onDone, onExit }) {
 
   function scan(i) {
     if (scanned[i] || done) return;
-    if (spots.includes(i)) {
-      const n = foundList.length + 1;
-      setScanned((s) => ({ ...s, [i]: "found" }));
+
+    if (shards.includes(i)) {
+      const nextCount = foundList.length + 1;
+      setScanned((prev) => ({ ...prev, [i]: "found" }));
+      playScan("found");
       setNote(
-        n === FRAGMENTS
-          ? "ALL FRAGMENTS RECOVERED. The file can be read now."
-          : `FRAGMENT ${n} OF ${FRAGMENTS} RECOVERED.`
+        nextCount === SHARD_COUNT
+          ? "100% LOCK! All 3 shards recovered. Write the repaired index below."
+          : `SHARD ${nextCount}/${SHARD_COUNT} RECOVERED! ${
+              SHARD_COUNT - nextCount
+            } remaining.`
       );
       return;
     }
-    const remaining = spots.filter((s) => scanned[s] !== "found");
-    const d = Math.min(...remaining.map((s) => distance(i, s)));
-    const level = d <= 1 ? "hot" : d <= 2 ? "warm" : "cold";
-    setScanned((s) => ({ ...s, [i]: level }));
+
+    const remaining = shards.filter((s) => scanned[s] !== "found");
+    let nearest = remaining[0];
+    let minDist = manhattan(i, nearest);
+    for (const candidate of remaining) {
+      const d = manhattan(i, candidate);
+      if (d < minDist) {
+        minDist = d;
+        nearest = candidate;
+      }
+    }
+
+    if (statics.includes(i)) {
+      setScanned((prev) => ({ ...prev, [i]: "bad" }));
+      playScan("bad");
+      setNote(
+        `STATIC SPIKE! Head bounced — radar ping detects nearest shard ${compassHint(
+          i,
+          nearest
+        )} (${minDist} away).`
+      );
+      return;
+    }
+
+    const level = minDist <= 1 ? "hot" : minDist <= 2 ? "warm" : "cold";
+    setScanned((prev) => ({ ...prev, [i]: level }));
+    playScan(level);
     setNote(
       level === "hot"
-        ? "HOT: a fragment is right next to this sector."
+        ? "HOT (!): Magnetic spike right next to this sector!"
         : level === "warm"
-        ? "WARM: a fragment is two sectors away."
-        : "COLD: nothing close by."
+        ? "WARM (~): Signal detected 2 sectors away."
+        : "COLD (-): Empty platter track."
     );
   }
 
   function onGridKey(e) {
     const r = Math.floor(cursor / SIZE);
     const c = cursor % SIZE;
-    let n = cursor;
-    if (e.key === "ArrowRight") n = r * SIZE + Math.min(c + 1, SIZE - 1);
-    else if (e.key === "ArrowLeft") n = r * SIZE + Math.max(c - 1, 0);
-    else if (e.key === "ArrowDown") n = Math.min(r + 1, SIZE - 1) * SIZE + c;
-    else if (e.key === "ArrowUp") n = Math.max(r - 1, 0) * SIZE + c;
+    let next;
+
+    if (e.key === "ArrowRight") next = r * SIZE + Math.min(c + 1, SIZE - 1);
+    else if (e.key === "ArrowLeft") next = r * SIZE + Math.max(c - 1, 0);
+    else if (e.key === "ArrowDown") next = Math.min(r + 1, SIZE - 1) * SIZE + c;
+    else if (e.key === "ArrowUp") next = Math.max(r - 1, 0) * SIZE + c;
     else return;
+
     e.preventDefault();
-    setCursor(n);
-    cells.current[n]?.focus();
+    setCursor(next);
+    cells.current[next]?.focus();
   }
 
-  return (
-    <section className="defrag">
-      <h2>DEFRAG.EXE</h2>
-      <p className="dim">
-        The message file is broken into pieces. Scan sectors to find them.
-        {" "}! hot, ~ warm, - cold, # found.
-      </p>
+  const headRow = Math.floor(cursor / SIZE);
+  const headCol = cursor % SIZE;
 
-      <div className="grid" role="grid" aria-label="Disk sectors" onKeyDown={onGridKey}>
-        {Array.from({ length: SIZE * SIZE }, (_, i) => {
-          const state = scanned[i];
-          return (
-            <button
-              key={i}
-              ref={(el) => (cells.current[i] = el)}
-              className={"cell " + (state || "")}
-              tabIndex={i === cursor ? 0 : -1}
-              aria-label={`Sector row ${Math.floor(i / SIZE) + 1}, column ${(i % SIZE) + 1}, ${state || "not scanned"}`}
-              onFocus={() => setCursor(i)}
-              onClick={() => scan(i)}
-            >
-              {SYMBOL[state] || "?"}
-            </button>
-          );
-        })}
+  return (
+    <section className="defrag" aria-label="Magnetic Sector Defragmenter">
+      <div className="defrag-header">
+        <h2>DEFRAG.EXE // MAGNETIC SCANNER</h2>
+        <span className="defrag-coords">
+          HEAD T{headRow}:S{headCol}
+        </span>
       </div>
 
-      <p className="note" aria-live="polite">{note}</p>
+      <div className="signal-meter">
+        <span>SIGNAL LOCK</span>
+        <div
+          className="signal-track"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="signal-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <span>{pct}%</span>
+      </div>
 
-      {foundList.length > 0 && (
-        <pre className="recovered">
-          {foundList.map((_, n) => LINES[n]).join("\n")}
-        </pre>
-      )}
+      <div className="defrag-layout">
+        <div
+          className="grid"
+          role="grid"
+          aria-label="6 by 6 magnetic disk sectors"
+          onKeyDown={onGridKey}
+        >
+          {Array.from({ length: SIZE * SIZE }, (_, i) => {
+            const state = scanned[i];
+            return (
+              <button
+                key={i}
+                type="button"
+                ref={(el) => {
+                  cells.current[i] = el;
+                }}
+                className={`cell ${state || ""}`}
+                tabIndex={i === cursor ? 0 : -1}
+                aria-label={`Track ${Math.floor(i / SIZE)} Sector ${i % SIZE}, ${
+                  state || "unscanned"
+                }`}
+                onFocus={() => setCursor(i)}
+                onClick={() => scan(i)}
+              >
+                {SYMBOL[state] || "·"}
+              </button>
+            );
+          })}
+        </div>
 
-      {done ? (
-        <button onClick={() => { onDone(); onExit(); }}>[ FINISH REPAIR ]</button>
-      ) : null}
-      <button onClick={onExit}>[ BACK TO FILES ]</button>
+        <div className="defrag-sidebar">
+          <div className="defrag-legend">
+            <span># SHARD</span>
+            <span>! HOT (1)</span>
+            <span>~ WARM (2)</span>
+            <span>- COLD</span>
+            <span>X STATIC RADAR</span>
+          </div>
+
+          <p className="note" aria-live="polite">
+            {note}
+          </p>
+
+          {foundList.length > 0 && (
+            <pre className="recovered">{foundList.join("\n")}</pre>
+          )}
+
+          <div className="defrag-actions">
+            {done && (
+              <button
+                type="button"
+                className="term-btn primary"
+                onClick={() => {
+                  onDone();
+                  onExit();
+                }}
+              >
+                [ WRITE REPAIRED INDEX ]
+              </button>
+            )}
+            <button type="button" className="term-btn" onClick={onExit}>
+              [ESC] BACK TO FILES
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,637 +1,1027 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import Defrag from "./Defrag";
+import FloppyDesk from "./components/FloppyDesk";
+import WayfinderModal from "./components/WayfinderModal";
+import {
+  playBoot,
+  playClick,
+  playDegauss,
+  playEject,
+  playError,
+  playInsert,
+  playNotch,
+  playRestore,
+  setSynthMuted,
+} from "./audio/retroSynth";
+import {
+  analyzeBrokenUrl,
+  pickStoryProfile,
+  SITE_ROUTES,
+} from "./utils/urlStory";
 
-const VARIANTS = [
-  {
-    who: "THE NIGHT OPERATOR",
-    time: "03:17 AM",
-    clue: "The clock stopped, but the machine kept working."
-  },
-  {
-    who: "THE LAB TEACHER",
-    time: "04:04 PM",
-    clue: "Some things are easier to remember than to delete."
-  },
-  {
-    who: "THE LAST STUDENT",
-    time: "11:59 PM",
-    clue: "Every wrong turn is still a path."
-  }
+const PHOSPHORS = [
+  { id: "amber", label: "AMBER" },
+  { id: "green", label: "P39" },
+  { id: "paper", label: "PAPER" },
 ];
 
-function pickVariant(path) {
-  let sum = 0;
-  for (const ch of path) sum += ch.charCodeAt(0);
-  return VARIANTS[sum % VARIANTS.length];
+function buildDiskFiles(story, defragDone, analysis) {
+  const suggestionText = analysis.suggestions
+    .slice(0, 2)
+    .map((s) => `  - ${s.path} (${s.title})`)
+    .join("\n");
+
+  const shardStatus = defragDone
+    ? story.shardLines.join("\n")
+    : "[CORRUPTED SECTORS DETECTED — RUN DEFRAG.EXE TO RECONSTRUCT]";
+
+  return {
+    system: [
+      {
+        name: "README.TXT",
+        type: "TXT",
+        size: "1.4 KB",
+        content: `DISK-OS v4.04 // RECOVERY BRIEFING
+
+Requested URL: ${story.pathname}
+HTTP Status:   404 NOT FOUND
+
+This terminal refused to drop your request. Three 3.5" floppy disks
+are sitting on your desk below:
+
+  [1] SYSTEM_404.DSK  — Diagnostics, logs, and Wayfinder rescue
+  [2] ${story.dosName.padEnd(14, " ")} — Damaged URL sectors (run DEFRAG.EXE)
+  [3] LAST_FILE.DSK   — Archived memory (locked by write-protect tab)
+
+HOW TO RESTORE THE LOST MEMORY:
+  1. Insert Disk 2 and run DEFRAG.EXE to recover the 3 magnetic shards.
+  2. Insert Disk 3 and flip its physical Write-Protect Tab to WRITABLE.
+  3. Read MESSAGE_FROM_USER.TXT, then open LAST_COPY.BAK to restore.
+
+Shortcuts: Keys 1/2/3 swap disks • W = Wayfinder • H = Home • A:\\> commands`,
+      },
+      {
+        name: "FORENSIC.LOG",
+        type: "LOG",
+        size: "2.1 KB",
+        content: `URL FORENSIC TRACE
+TIMESTAMP: ${story.time} | STATION: ${story.station}
+
+Target Path:   ${story.pathname}
+Disk Serial:   ${story.serial}
+Tokens Found:  ${story.tokens.join(", ")}
+
+Closest Known Destinations:
+${suggestionText}
+
+Operator Note:
+"${story.clue}"`,
+      },
+      {
+        name: "WHO_WAS_HERE.TXT",
+        type: "TXT",
+        size: "0.9 KB",
+        content: `USER SESSION ARCHIVE
+
+Last active user: ${story.who}
+
+They kept a cabinet of 3.5" floppies labeled with broken URLs,
+half-finished websites, and late-night thoughts.
+
+When you typed "${story.pathname}", Drive A:\\ spun up by itself.
+It recognized the shape of the memory.`,
+      },
+      {
+        name: "WAYFINDER.SYS",
+        type: "SYS",
+        size: "4.0 KB",
+        action: "wayfinder",
+        content: "",
+      },
+    ],
+    url: [
+      {
+        name: "DEFRAG.EXE",
+        type: "EXE",
+        size: "14 KB",
+        action: "defrag",
+        content: "",
+      },
+      {
+        name: "SECTOR_MAP.INF",
+        type: "INF",
+        size: "1.1 KB",
+        content: `MAGNETIC PLATTER HEADER
+Disk Label: ${story.dosName}
+Serial:     ${story.serial}
+Status:     ${defragDone ? "REPAIRED (3/3 SHARDS LOCKED)" : "FRAGMENTED (0/3 SHARDS)"}
+
+${shardStatus}`,
+      },
+      {
+        name: "DRAFT_01.TMP",
+        type: "TMP",
+        size: "0.5 KB",
+        content: `UNSENT DRAFT // ${story.time}
+
+"If anyone comes looking for ${story.pathname},
+don't just give them a blank 404 wall.
+
+Let them touch the disk. Let them tune the sectors.
+Let them carry one small artifact back home."`,
+      },
+    ],
+    archive: [
+      {
+        name: "MESSAGE_FROM_USER.TXT",
+        type: "TXT",
+        size: "0.8 KB",
+        content: `A MESSAGE FOR WHOEVER FOUND THIS DISK
+
+I am ${story.who}.
+I archived "${story.topicPhrase}" on this disk before the link decayed.
+
+A broken URL feels like a locked door,
+but half the joy of the early web was stumbling
+into strange rooms you didn't mean to visit.
+
+Thank you for taking the time to repair Sector 404.
+Open LAST_COPY.BAK next to bring the memory home.`,
+      },
+      {
+        name: "LAST_COPY.BAK",
+        type: "BAK",
+        size: "2.4 KB",
+        content: `ARCHIVAL SNAPSHOT READY
+
+Target:       ${story.pathname}
+Serial:       ${story.serial}
+Integrity:    ${defragDone ? "VERIFIED BY DEFRAG.EXE" : "UNVERIFIED (DEFRAG DISK 2 FIRST)"}
+
+To write the final restoration certificate to memory,
+Disk 3's physical Write-Protect Tab must be set to WRITABLE.`,
+      },
+    ],
+  };
 }
-
-function buildFiles(path, v) {
-  return [
-    {
-      folder: "root",
-      name: "README.TXT",
-      type: "TXT",
-      size: "1.2 KB",
-      content: `WELCOME, USER.
-
-The computer received a request for:
-
-${path}
-
-ERROR: FILE NOT FOUND.
-
-But something strange happened.
-The disk refused to shut down.
-
-YOUR MISSION:
-1. Explore the folders.
-2. Read the files.
-3. Repair the damaged message
-   with DEFRAG.EXE.
-4. Find the missing file's backup.
-5. Restore the memory.
-
-There is always a way home.
-
-KEYS:
-1, 2, 3 = Open folders
-UP / DOWN = Move
-ENTER = Open file
-ESC = Go back
-H = Return home`
-    },
-    {
-      folder: "root",
-      name: "SYSTEM.LOG",
-      type: "LOG",
-      size: "3.4 KB",
-      content: `SYSTEM LOG
-TIME: ${v.time}
-
-Request received: ${path}
-
-Searching the main directory...
-FILE NOT FOUND.
-
-Searching temporary memory...
-ONE BACKUP DETECTED.
-
-Location: RECYCLE BIN
-
-DAMAGED SECTORS DETECTED.
-Run DEFRAG.EXE to repair them.
-
-Someone tried to delete this file.
-But the computer refused.
-
-${v.clue}`
-    },
-    {
-      folder: "root",
-      name: "WHO_WAS_HERE.TXT",
-      type: "TXT",
-      size: "0.9 KB",
-      content: `USER HISTORY
-
-Last known user: ${v.who}
-
-The computer belonged to someone
-who collected memories.
-
-They saved old messages, unfinished
-stories and forgotten web pages.
-
-One day, the user disappeared.
-
-The computer kept waiting.
-
-Then you arrived, looking for:
-
-${path}
-
-It recognized the request.`
-    },
-    {
-      folder: "root",
-      name: "ROUTE.MAP",
-      type: "MAP",
-      size: "0.5 KB",
-      content: `DIRECTORY MAP
-
-C:\\ROOT
-  README.TXT
-  SYSTEM.LOG
-  WHO_WAS_HERE.TXT
-  ROUTE.MAP
-  DEFRAG.EXE
-
-C:\\RECYCLE
-  DRAFT_01.TMP
-  LAST_COPY.BAK
-
-C:\\HIDDEN
-  MESSAGE_FROM_USER.TXT
-
-SUGGESTION:
-Read the system log.
-Run DEFRAG.EXE.
-Then inspect the RECYCLE BIN.`
-    },
-    {
-      folder: "root",
-      name: "DEFRAG.EXE",
-      type: "EXE",
-      size: "12 KB",
-      content: ""
-    },
-    {
-      folder: "recycle",
-      name: "DRAFT_01.TMP",
-      type: "TMP",
-      size: "0.3 KB",
-      content: `UNFINISHED NOTE
-
-"If somebody comes looking for
-${path},
-
-do not tell them the file is gone.
-
-Tell them to look deeper.
-
-The backup is still there.
-
-But before restoring it,
-they should know why it was saved."
-
-[END OF RECOVERED TEXT]`
-    },
-    {
-      folder: "recycle",
-      name: "last_copy.bak",
-      type: "BAK",
-      size: "0.8 KB",
-      content: `BACKUP DETECTED.
-
-Original file: ${path}
-Backup status: SAFE
-Recovery status: WAITING
-
-The backup contains more than
-the missing page.
-
-It contains a final message.
-
-Read MESSAGE_FROM_USER.TXT
-inside the HIDDEN folder first.
-
-Then return here to restore
-the memory.`
-    },
-    {
-      folder: "hidden",
-      name: "message_from_user.txt",
-      type: "HIDDEN",
-      size: "0.4 KB",
-      content: `A MESSAGE FOR THE NEXT USER
-
-If you found this file,
-the computer finally has company.
-
-I am ${v.who}.
-
-I used to save everything here.
-Every little project.
-Every unfinished idea.
-Every page I thought I might need again.
-
-I knew one day some files
-would disappear.
-
-So I left this message.
-
-A missing page is not always
-the end of a story.
-
-Sometimes, it is a reason
-for someone else to find it.
-
-Thank you for visiting.
-
-Now you know the way home.`
-    }
-  ];
-}
-
-const FOLDERS = [
-  { key: "1", id: "root", label: "ROOT" },
-  { key: "2", id: "recycle", label: "RECYCLE BIN" },
-  { key: "3", id: "hidden", label: "HIDDEN" }
-];
 
 export default function App() {
   const path = window.location.pathname;
-  const variant = pickVariant(path);
-  const files = buildFiles(path, variant);
+  const isHome = path === "/";
+
+  const story = useMemo(() => pickStoryProfile(path), [path]);
+  const analysis = useMemo(() => analyzeBrokenUrl(path), [path]);
+
+  const [phosphor, setPhosphor] = useState("amber");
+  const [muted, setMuted] = useState(false);
+  const [degaussing, setDegaussing] = useState(false);
 
   const [screen, setScreen] = useState("boot");
-  const [folder, setFolder] = useState("root");
+  const [mountedId, setMountedId] = useState("system");
+  const [driveBusy, setDriveBusy] = useState(false);
   const [openName, setOpenName] = useState(null);
-  const [hiddenFound, setHiddenFound] = useState(false);
+
   const [defragDone, setDefragDone] = useState(false);
+  const [writeProtected, setWriteProtected] = useState(true);
+  const [hiddenFound, setHiddenFound] = useState(false);
+  const [highlightNotch, setHighlightNotch] = useState(false);
+
   const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState(
-    "SYSTEM READY. AWAITING INPUT."
+  const [statusMsg, setStatusMsg] = useState("POST OK. DRIVE A:\\ MOUNTED.");
+  const [showWayfinder, setShowWayfinder] = useState(false);
+  const [cmdInput, setCmdInput] = useState("");
+  const [customHomePath, setCustomHomePath] = useState("");
+  const [copiedReceipt, setCopiedReceipt] = useState(false);
+
+  const diskMap = useMemo(
+    () => buildDiskFiles(story, defragDone, analysis),
+    [story, defragDone, analysis]
   );
 
-  const currentFiles = files.filter(
-    (file) => file.folder === folder
+  const disks = useMemo(
+    () => [
+      {
+        id: "system",
+        shortcut: "1",
+        theme: "system",
+        label: "SYSTEM_404.DSK",
+        subtitle: "OS Diagnostics, Logs & Wayfinder",
+        serial: "SYS-0404",
+        badge: "BOOT DISK",
+      },
+      {
+        id: "url",
+        shortcut: "2",
+        theme: "url",
+        label: story.dosName,
+        subtitle: `Lost URL: ${path.slice(0, 22)}`,
+        serial: story.serial,
+        badge: defragDone ? "REPAIRED" : "DEFRAG REQ",
+      },
+      {
+        id: "archive",
+        shortcut: "3",
+        theme: "archive",
+        label: "LAST_FILE.DSK",
+        subtitle: "Backup & Final Memory Vault",
+        serial: "ARC-1994",
+        badge: writeProtected ? "LOCKED" : "WRITABLE",
+      },
+    ],
+    [story.dosName, story.serial, path, defragDone, writeProtected]
   );
 
-  const openFile = files.find(
-    (file) => file.name === openName
+  const currentFiles = mountedId ? diskMap[mountedId] || [] : [];
+  const openFile = currentFiles.find((f) => f.name === openName) || null;
+
+  const pulseBusy = useCallback(() => {
+    setDriveBusy(true);
+    setTimeout(() => setDriveBusy(false), 360);
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      setSynthMuted(next);
+      if (!next) playClick();
+      return next;
+    });
+  }, []);
+
+  const triggerDegauss = useCallback(() => {
+    playDegauss();
+    setDegaussing(true);
+    setStatusMsg("CRT COIL DEGAUSSED.");
+    setTimeout(() => setDegaussing(false), 560);
+  }, []);
+
+  const insertDisk = useCallback(
+    (diskId) => {
+      playInsert();
+      pulseBusy();
+      setMountedId(diskId);
+      setOpenName(null);
+      if (screen === "boot" || screen === "file" || screen === "defrag") {
+        setScreen("explorer");
+      }
+      const target = disks.find((d) => d.id === diskId);
+      setStatusMsg(`MOUNTED A:\\ ${target ? target.label : diskId.toUpperCase()}`);
+    },
+    [disks, pulseBusy, screen]
   );
 
-  function goFolder(id) {
-    setFolder(id);
+  const ejectDisk = useCallback(() => {
+    if (!mountedId) return;
+    playEject();
+    setMountedId(null);
     setOpenName(null);
-    setMessage("OPENED " + id.toUpperCase());
-  }
+    if (screen === "file" || screen === "defrag") {
+      setScreen("explorer");
+    }
+    setStatusMsg("DISK EJECTED. DRIVE A:\\ EMPTY.");
+  }, [mountedId, screen]);
 
-  function open(file) {
-    if (file.name === "DEFRAG.EXE") {
-      setScreen("defrag");
-      setMessage("DEFRAG.EXE RUNNING");
+  const toggleWriteProtect = useCallback(() => {
+    playNotch();
+    setHighlightNotch(false);
+    setWriteProtected((prev) => {
+      const next = !prev;
+      setStatusMsg(
+        next
+          ? "DISK 3 TAB SET TO LOCKED (WRITE-PROTECTED)."
+          : "DISK 3 TAB SET TO WRITABLE! READY TO RESTORE."
+      );
+      return next;
+    });
+  }, []);
+
+  const openFileItem = useCallback(
+    (file) => {
+      playClick();
+      pulseBusy();
+
+      if (file.action === "defrag") {
+        setScreen("defrag");
+        setStatusMsg("RUNNING DEFRAG.EXE...");
+        return;
+      }
+
+      if (file.action === "wayfinder") {
+        setShowWayfinder(true);
+        setStatusMsg("WAYFINDER.SYS OPENED.");
+        return;
+      }
+
+      setOpenName(file.name);
+      setScreen("file");
+      setStatusMsg(`READING A:\\${file.name}`);
+
+      if (file.name === "MESSAGE_FROM_USER.TXT" && defragDone) {
+        setHiddenFound(true);
+        setStatusMsg("FINAL MESSAGE UNLOCKED. OPEN LAST_COPY.BAK NEXT.");
+      }
+    },
+    [defragDone, pulseBusy]
+  );
+
+  const startRestore = useCallback(() => {
+    if (!defragDone) {
+      playError();
+      setStatusMsg("ERROR: DEFRAG DISK 2 FIRST.");
       return;
     }
-
-    setOpenName(file.name);
-    setScreen("file");
-    setMessage("READING " + file.name);
-
-    if (file.name === "message_from_user.txt" && defragDone) {
-      setHiddenFound(true);
-      setMessage("FINAL MESSAGE DISCOVERED");
-    }
-  }
-
-  function restore() {
     if (!hiddenFound) {
-      setMessage("READ THE HIDDEN MESSAGE FIRST.");
+      playError();
+      setStatusMsg("READ MESSAGE_FROM_USER.TXT ON DISK 3 FIRST.");
+      return;
+    }
+    if (writeProtected) {
+      playError();
+      setHighlightNotch(true);
+      setStatusMsg(
+        "WRITE-PROTECT ERROR! CLICK 'TAB: LOCKED' ON DISK 3 BELOW TO UNLOCK."
+      );
       return;
     }
 
+    playBoot();
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    setProgress(reduceMotion ? 100 : 0);
     setScreen("restoring");
-    setMessage("RESTORING MEMORY...");
-  }
+    setProgress(reduceMotion ? 100 : 10);
+    setStatusMsg("WRITING RESTORED MEMORY TO A:\\...");
+  }, [defragDone, hiddenFound, writeProtected]);
 
-  function reboot() {
-    setScreen("boot");
-    setFolder("root");
-    setOpenName(null);
-    setHiddenFound(false);
-    setDefragDone(false);
-    setProgress(0);
-    setMessage("SYSTEM READY. AWAITING INPUT.");
-  }
-
-  useEffect(() => {
-    document.title =
-      path === "/" ? "Working Directory" : "INSERT DISK 404 - " + path;
-  }, [path]);
-
-  // Keep the status bar honest whenever we land on the file list
-  useEffect(() => {
-    if (screen === "explorer") {
-      setMessage(defragDone ? "DISK REPAIRED" : "FILE EXPLORER");
-    }
-  }, [screen]);
-
+  // Restoration progress ticker without synchronous setState in effect body
   useEffect(() => {
     if (screen !== "restoring") return;
-
-    if (progress >= 100) {
-      setScreen("ending");
-      setMessage("MEMORY RESTORED.");
-      return;
-    }
-
+    const delay = progress >= 100 ? 120 : 210;
     const timer = setTimeout(() => {
-      setProgress((p) => Math.min(p + 10, 100));
-    }, 250);
+      if (progress >= 100) {
+        playRestore();
+        setScreen("ending");
+        setStatusMsg("MEMORY RESTORED SUCCESSFULLY.");
+      } else {
+        setProgress((p) => Math.min(p + 15, 100));
+      }
+    }, delay);
 
     return () => clearTimeout(timer);
   }, [screen, progress]);
 
   useEffect(() => {
-    if (path === "/") return;
+    document.title = isHome
+      ? "DISK-OS 404 // Working Directory"
+      : `INSERT DISK 404 — ${path}`;
+  }, [isHome, path]);
 
-    function onKey(e) {
+  useEffect(() => {
+    if (isHome) return;
+
+    function onKeyDown(e) {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      const key = e.key.toLowerCase();
+      const lower = e.key.toLowerCase();
 
-      if (key === "h") {
-        window.location.href = "/";
+      if (lower === "h") {
+        window.location.assign("/");
+        return;
+      }
+
+      if (lower === "w") {
+        e.preventDefault();
+        setShowWayfinder((v) => !v);
+        return;
+      }
+
+      if (lower === "m") {
+        e.preventDefault();
+        toggleMute();
+        return;
+      }
+
+      if (showWayfinder) return;
+
+      if (e.key === "1") {
+        e.preventDefault();
+        insertDisk("system");
+        return;
+      }
+      if (e.key === "2") {
+        e.preventDefault();
+        insertDisk("url");
+        return;
+      }
+      if (e.key === "3") {
+        e.preventDefault();
+        insertDisk("archive");
         return;
       }
 
       if (screen === "explorer") {
-        const rows = [
-          ...document.querySelectorAll(".file-row")
-        ];
-
-        const index = rows.indexOf(document.activeElement);
-
+        const rows = [...document.querySelectorAll(".file-row")];
+        const idx = rows.indexOf(document.activeElement);
         if (e.key === "ArrowDown") {
           e.preventDefault();
-          rows[Math.min(index + 1, rows.length - 1)]?.focus();
-        }
-
-        if (e.key === "ArrowUp") {
+          rows[Math.min(idx + 1, rows.length - 1)]?.focus();
+        } else if (e.key === "ArrowUp") {
           e.preventDefault();
-          rows[Math.max(index - 1, 0)]?.focus();
-        }
-
-        const selectedFolder = FOLDERS.find(
-          (f) => f.key === e.key
-        );
-
-        if (selectedFolder) {
-          goFolder(selectedFolder.id);
-        }
-
-        if (e.key === "Escape") {
+          rows[Math.max(idx - 1, 0)]?.focus();
+        } else if (e.key === "Escape") {
           setScreen("boot");
         }
-      }
-
-      if (screen === "file" && e.key === "Escape") {
+      } else if (screen === "file" && e.key === "Escape") {
         setScreen("explorer");
       }
     }
 
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isHome, screen, showWayfinder, insertDisk, toggleMute]);
 
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [screen, path]);
+  function handleDosCommand(e) {
+    e.preventDefault();
+    const raw = cmdInput.trim();
+    if (!raw) return;
+    setCmdInput("");
+    const cmd = raw.toUpperCase();
 
-  useEffect(() => {
-    if (screen === "explorer") {
-      document.querySelector(".file-row")?.focus();
+    if (cmd === "HELP" || cmd === "?") {
+      setStatusMsg(
+        "CMDS: DIR, DISK 1|2|3, DEFRAG, UNLOCK, RESTORE, EJECT, WAYFINDER, DEGAUSS, HOME"
+      );
+      playClick();
+      return;
     }
-  }, [screen, folder]);
+    if (cmd === "DIR" || cmd === "LS") {
+      setScreen("explorer");
+      setStatusMsg(`LISTING A:\\ (${currentFiles.length} FILES)`);
+      playClick();
+      return;
+    }
+    if (cmd === "DISK 1" || cmd === "1") {
+      insertDisk("system");
+      return;
+    }
+    if (cmd === "DISK 2" || cmd === "2") {
+      insertDisk("url");
+      return;
+    }
+    if (cmd === "DISK 3" || cmd === "3") {
+      insertDisk("archive");
+      return;
+    }
+    if (cmd === "EJECT") {
+      ejectDisk();
+      return;
+    }
+    if (cmd === "DEFRAG" || cmd === "DEFRAG.EXE") {
+      insertDisk("url");
+      setScreen("defrag");
+      setStatusMsg("LAUNCHED DEFRAG.EXE");
+      return;
+    }
+    if (cmd === "UNLOCK" || cmd === "TAB") {
+      if (writeProtected) toggleWriteProtect();
+      else setStatusMsg("DISK 3 IS ALREADY WRITABLE.");
+      return;
+    }
+    if (cmd === "RESTORE") {
+      startRestore();
+      return;
+    }
+    if (cmd === "WAYFINDER" || cmd === "WF") {
+      setShowWayfinder(true);
+      playClick();
+      return;
+    }
+    if (cmd === "DEGAUSS") {
+      triggerDegauss();
+      return;
+    }
+    if (cmd === "HOME" || cmd === "CD /") {
+      window.location.assign("/");
+      return;
+    }
+    if (cmd === "CLS" || cmd === "CLEAR") {
+      setStatusMsg("SCREEN CLEARED. TYPE HELP FOR COMMANDS.");
+      playClick();
+      return;
+    }
 
-  if (path === "/") {
-    return (
-      <main className="desktop">
-        <div className="monitor">
-          <section className="boot">
-            <h1>
-              WORKING <span>DIRECTORY</span>
-            </h1>
+    playError();
+    setStatusMsg(`BAD COMMAND OR FILENAME: "${cmd}" (TYPE HELP)`);
+  }
 
-            <p>Everything is in order here.</p>
+  function handleCustomHomeSubmit(e) {
+    e.preventDefault();
+    const raw = customHomePath.trim();
+    if (!raw) return;
+    const next = raw.startsWith("/") ? raw : `/${raw}`;
+    window.location.assign(next);
+  }
 
-            <p className="dim">
-              But some directories are not...
-            </p>
+  function copyReceipt() {
+    const receipt = [
+      "=== INSERT DISK 404 // MEMORY RECOVERY RECEIPT ===",
+      `PATH:     ${path}`,
+      `DISK:     ${story.dosName} (${story.serial})`,
+      `OPERATOR: ${story.who} @ ${story.station}`,
+      "STATUS:   MEMORY RESTORED",
+      "",
+      story.relic,
+    ].join("\n");
 
-            <p>
-              <a className="home-link" href="/side-b/mixtape">
-                /side-b/mixtape
-              </a>
-            </p>
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(receipt)
+        .then(() => {
+          playClick();
+          setCopiedReceipt(true);
+          setTimeout(() => setCopiedReceipt(false), 2000);
+        })
+        .catch(() => {});
+    }
+  }
 
-            <p>
-              <a className="home-link" href="/family-desktop/1997">
-                /family-desktop/1997
-              </a>
-            </p>
-
-            <p className="dim">
-              Open a missing directory to discover its story.
-            </p>
-          </section>
-        </div>
-      </main>
-    );
+  function rebootWorkstation() {
+    playBoot();
+    setScreen("boot");
+    setMountedId("system");
+    setOpenName(null);
+    setDefragDone(false);
+    setWriteProtected(true);
+    setHiddenFound(false);
+    setHighlightNotch(false);
+    setProgress(0);
+    setStatusMsg("SYSTEM REBOOTED. DRIVE A:\\ MOUNTED.");
   }
 
   return (
-    <main className="desktop">
-      <div className="monitor">
-
-        <div className="topline">
-          <span>INSERT DISK 404</span>
-
-          <a className="home-link" href="/">
-            [H] RETURN HOME
-          </a>
-        </div>
-
-        {screen === "boot" && (
-          <section className="boot">
-            <p className="green">
-              RETRO SYSTEMS INC. (C) 1994
-            </p>
-
-            <h1>
-              INSERT DISK <span>404</span>
-            </h1>
-
-            <p>
-              The page you requested is missing.
-              But this computer has something to show you.
-            </p>
-
-            <p className="dim">MEMORY CHECK ........ OK</p>
-            <p className="dim">FILE SYSTEM ......... CORRUPTED</p>
-
-            <p className="error">
-              ERROR 404: {path} NOT FOUND
-            </p>
-
-            <button
-              onClick={() => {
-                setScreen("explorer");
-                setMessage("FILE EXPLORER OPENED");
-              }}
-            >
-              [ ENTER SYSTEM ]
-            </button>
-          </section>
-        )}
-
-        {screen === "explorer" && (
-          <section className="explorer">
-            <div className="path">
-              C:\{folder.toUpperCase()}
+    <main className="workstation" data-phosphor={phosphor}>
+      <div className="rig">
+        <div className="monitor-chassis">
+          <div className="monitor-bezel-top">
+            <div className="brand-plate">
+              <span className="power-led" aria-hidden="true" />
+              <span>RETRO SYSTEMS // CRT-404 MAGNETIC TERMINAL</span>
             </div>
 
-            <h2>FILE EXPLORER</h2>
-
-            <div className="actions">
-              {FOLDERS.map((f) => (
+            <div className="hw-controls" role="toolbar" aria-label="Monitor hardware controls">
+              {PHOSPHORS.map((p) => (
                 <button
-                  key={f.id}
-                  aria-pressed={folder === f.id}
-                  onClick={() => goFolder(f.id)}
+                  key={p.id}
+                  type="button"
+                  className={`hw-btn ${phosphor === p.id ? "active" : ""}`}
+                  onClick={() => {
+                    playClick();
+                    setPhosphor(p.id);
+                  }}
+                  aria-pressed={phosphor === p.id}
                 >
-                  [{f.key}] {f.label}
+                  {p.label}
                 </button>
               ))}
-            </div>
-
-            <div className="file-head">
-              <span>NAME</span>
-              <span>TYPE</span>
-              <span>SIZE</span>
-            </div>
-
-            {currentFiles.map((file) => (
               <button
-                className="file-row"
-                key={file.name}
-                onClick={() => open(file)}
+                type="button"
+                className={`hw-btn ${!muted ? "active" : ""}`}
+                onClick={toggleMute}
+                aria-pressed={!muted}
               >
-                <span>{file.name}</span>
-                <span>{file.type}</span>
-                <span>{file.size}</span>
+                {muted ? "SFX: OFF" : "SFX: ON"}
               </button>
-            ))}
+              <button type="button" className="hw-btn" onClick={triggerDegauss}>
+                DEGAUSS
+              </button>
+            </div>
+          </div>
 
-            <p className="hint">
-              UP/DOWN SELECT - ENTER OPEN - 1 2 3 FOLDERS
-              - ESC BACK - H HOME
-            </p>
-          </section>
-        )}
+          <div className={`crt-screen ${degaussing ? "degaussing" : ""}`}>
+            <div className="crt-inner">
+              <header className="os-topline">
+                <div className="os-badges">
+                  <span className={isHome ? "badge-200" : "badge-404"}>
+                    {isHome ? "HTTP 200 · ONLINE" : "HTTP 404 · LOST SECTOR"}
+                  </span>
+                  <span>DISK-OS v4.04</span>
+                </div>
 
-        {screen === "file" && openFile && (
-          <section className="file-view">
-            <h2>{openFile.name}</h2>
-
-            <pre>
-              {openFile.name === "message_from_user.txt" && !defragDone
-                ? "SECTORS DAMAGED.\n\nThis file is broken into pieces.\nRun DEFRAG.EXE in the ROOT folder to repair it."
-                : openFile.content}
-            </pre>
-
-            {openFile.name === "last_copy.bak" && (
-              <>
-                {!hiddenFound && (
-                  <p className="dim">
-                    LOCKED: READ THE HIDDEN MESSAGE FIRST.
-                  </p>
+                {!isHome && (
+                  <div className="os-nav-links">
+                    <button
+                      type="button"
+                      className="term-btn"
+                      onClick={() => {
+                        playClick();
+                        setShowWayfinder(true);
+                      }}
+                    >
+                      [W] WAYFINDER
+                    </button>
+                    <a className="term-link primary" href="/">
+                      [H] HOME
+                    </a>
+                  </div>
                 )}
+              </header>
 
-                <button
-                  onClick={restore}
-                  disabled={!hiddenFound}
-                >
-                  [ RESTORE MEMORY ]
-                </button>
-              </>
-            )}
+              {!isHome && (
+                <div className="mission-strip" aria-label="Recovery checklist">
+                  <span className={`mission-pip ${defragDone ? "done" : ""}`}>
+                    {defragDone ? "[✓]" : "[1]"} DEFRAG DISK 2
+                  </span>
+                  <span
+                    className={`mission-pip ${!writeProtected ? "done" : ""}`}
+                  >
+                    {!writeProtected ? "[✓]" : "[2]"} UNLOCK DISK 3 TAB
+                  </span>
+                  <span
+                    className={`mission-pip ${
+                      screen === "ending" ? "done" : ""
+                    }`}
+                  >
+                    {screen === "ending" ? "[✓]" : "[3]"} RESTORE MEMORY
+                  </span>
+                </div>
+              )}
 
-            <button
-              onClick={() => setScreen("explorer")}
-            >
-              [ BACK TO FILES ]
-            </button>
-          </section>
-        )}
+              <div className="crt-body">
+                {isHome ? (
+                  <section className="home-view">
+                    <h1 className="hero-title">
+                      WORKING <span className="accent">DIRECTORY</span>
+                    </h1>
+                    <p>
+                      Everything on <code className="accent">/</code> is intact.
+                      Every broken URL on this domain boots an interactive 3.5&quot;
+                      floppy disk workstation generated from the missing path.
+                    </p>
 
-        {screen === "defrag" && (
-          <Defrag
-            path={path}
-            onDone={() => {
-              setDefragDone(true);
-              setMessage("DISK REPAIRED");
-            }}
-            onExit={() => setScreen("explorer")}
-          />
-        )}
+                    <div className="home-grid">
+                      {SITE_ROUTES.filter((r) => r.path !== "/").map((r) => (
+                        <a key={r.path} className="story-tile" href={r.path}>
+                          <strong>{r.path}</strong>
+                          <span>{r.description}</span>
+                        </a>
+                      ))}
+                    </div>
 
-        {screen === "restoring" && (
-          <section className="file-view">
-            <h2>RESTORING MEMORY...</h2>
+                    <form
+                      className="custom-url-form"
+                      onSubmit={handleCustomHomeSubmit}
+                    >
+                      <label htmlFor="custom-404-url" className="dim">
+                        TEST ANY 404 URL:
+                      </label>
+                      <input
+                        id="custom-404-url"
+                        type="text"
+                        value={customHomePath}
+                        onChange={(e) => setCustomHomePath(e.target.value)}
+                        placeholder="/apollo-11/lost-tape"
+                        autoComplete="off"
+                      />
+                      <button type="submit" className="term-btn primary">
+                        [ BOOT 404 DISK ]
+                      </button>
+                    </form>
+                  </section>
+                ) : (
+                  <>
+                    {screen === "boot" && (
+                      <section className="boot-view">
+                        <h1 className="hero-title">
+                          INSERT DISK <span>404</span>
+                        </h1>
 
-            <pre>
-              {"[" +
-                "#".repeat(progress / 10) +
-                ".".repeat(10 - progress / 10) +
-                "] " +
-                progress +
-                "%"}
-            </pre>
+                        <div className="post-lines">
+                          <div>
+                            MEM CHECK: 640K OK &nbsp;|&nbsp; DRIVE A:\ READY
+                          </div>
+                          <div>
+                            REQUESTED: <span className="path-pill">{path}</span>
+                          </div>
+                          <div className="danger">
+                            SEEK ERROR: SECTOR FRAGMENTED — RECOVERY DISKS LOADED
+                            BELOW
+                          </div>
+                        </div>
 
-            <p className="dim">
-              PLEASE DO NOT TURN OFF THE COMPUTER.
-            </p>
-          </section>
-        )}
+                        <p className="dim">
+                          Explore the 3 physical floppy disks below, repair{" "}
+                          <strong>{story.dosName}</strong> with DEFRAG.EXE, or
+                          open <strong>Wayfinder</strong> to jump to a working page.
+                        </p>
 
-        {screen === "ending" && (
-          <section className="ending">
-            <p className="green">
-              RESTORATION COMPLETE
-            </p>
+                        <div className="btn-row">
+                          <button
+                            type="button"
+                            className="term-btn primary"
+                            onClick={() => {
+                              playBoot();
+                              setScreen("explorer");
+                              setStatusMsg("EXPLORING A:\\SYSTEM_404.DSK");
+                            }}
+                          >
+                            [ ENTER SYSTEM ]
+                          </button>
+                          <button
+                            type="button"
+                            className="term-btn"
+                            onClick={() => insertDisk("url")}
+                          >
+                            [ INSERT {story.dosName} ]
+                          </button>
+                          <button
+                            type="button"
+                            className="term-btn"
+                            onClick={() => {
+                              playClick();
+                              setShowWayfinder(true);
+                            }}
+                          >
+                            [ LOST? OPEN WAYFINDER ]
+                          </button>
+                        </div>
+                      </section>
+                    )}
 
-            <h1>
-              WELCOME <span>HOME.</span>
-            </h1>
+                    {screen === "explorer" && (
+                      <section className="explorer-view">
+                        <div className="explorer-head">
+                          <h2>
+                            A:\
+                            {disks.find((d) => d.id === mountedId)?.label ||
+                              "NO_DISK"}
+                          </h2>
+                          <span className="dim">
+                            {mountedId
+                              ? `${currentFiles.length} OBJECT(S)`
+                              : "DRIVE DOOR OPEN"}
+                          </span>
+                        </div>
 
-            <p className="restored">
-              MEMORY RESTORED: {path}
-            </p>
+                        {!mountedId ? (
+                          <div className="empty-drive-box">
+                            <p className="danger">
+                              DRIVE A:\ NOT READY — NO FLOPPY DISK MOUNTED.
+                            </p>
+                            <p className="dim">
+                              Drag a floppy disk into the bay below or press keys
+                              1, 2, or 3.
+                            </p>
+                            <div className="btn-row">
+                              {disks.map((d) => (
+                                <button
+                                  key={d.id}
+                                  type="button"
+                                  className="term-btn"
+                                  onClick={() => insertDisk(d.id)}
+                                >
+                                  [INSERT {d.label}]
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="file-table" role="list">
+                            <div className="file-head" aria-hidden="true">
+                              <span>FILENAME</span>
+                              <span>TYPE</span>
+                              <span>SIZE</span>
+                            </div>
+                            {currentFiles.map((file) => (
+                              <button
+                                key={file.name}
+                                type="button"
+                                role="listitem"
+                                className="file-row"
+                                onClick={() => openFileItem(file)}
+                              >
+                                <span>{file.name}</span>
+                                <span>{file.type}</span>
+                                <span>{file.size}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+                    )}
 
-            <p>
-              {path} was never lost. It was waiting for
-              someone to ask for it.
-            </p>
+                    {screen === "file" && openFile && (
+                      <section className="file-view">
+                        <div className="file-view-head">
+                          <h2>A:\{openFile.name}</h2>
+                          <button
+                            type="button"
+                            className="term-btn"
+                            onClick={() => {
+                              playClick();
+                              setScreen("explorer");
+                            }}
+                          >
+                            [ESC] BACK TO DISK
+                          </button>
+                        </div>
 
-            <p>
-              The missing page may still be gone from
-              the web, but its story has been found.
-            </p>
+                        <pre className="file-content">
+                          {openFile.name === "MESSAGE_FROM_USER.TXT" &&
+                          !defragDone
+                            ? `READ ERROR — SECTOR DATA CORRUPTED
 
-            <p className="dim">
-              Sometimes the most important thing
-              is not what you find, but the way back.
-            </p>
+Magnetic fragments for "${story.pathname}" are scattered.
+Insert Disk 2 (${story.dosName}) and run DEFRAG.EXE first.`
+                            : openFile.content}
+                        </pre>
 
-            <a className="home-link big" href="/">
-              [ OPEN WORKING DIRECTORY ]
-            </a>
+                        <div className="btn-row">
+                          {openFile.name === "MESSAGE_FROM_USER.TXT" &&
+                            !defragDone && (
+                              <button
+                                type="button"
+                                className="term-btn primary"
+                                onClick={() => {
+                                  insertDisk("url");
+                                  setScreen("defrag");
+                                }}
+                              >
+                                [ MOUNT DISK 2 & RUN DEFRAG.EXE ]
+                              </button>
+                            )}
 
-            <button onClick={reboot}>
-              [ REBOOT DISK ]
-            </button>
-          </section>
-        )}
+                          {openFile.name === "LAST_COPY.BAK" && (
+                            <>
+                              {writeProtected && (
+                                <button
+                                  type="button"
+                                  className="term-btn"
+                                  onClick={toggleWriteProtect}
+                                >
+                                  [ FLIP WRITE-PROTECT TAB TO WRITABLE ]
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="term-btn primary"
+                                onClick={startRestore}
+                              >
+                                [ RESTORE MEMORY ]
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </section>
+                    )}
 
-        <div className="status" aria-live="polite">
-          <span>* {message}</span>
-          <span>
-            {screen === "ending" ? "MEMORY RESTORED" : "MEM: 640K"}
-          </span>
+                    {screen === "defrag" && (
+                      <Defrag
+                        path={path}
+                        shardLines={story.shardLines}
+                        alreadyRepaired={defragDone}
+                        onDone={() => {
+                          setDefragDone(true);
+                          setStatusMsg(
+                            "DEFRAG COMPLETE! INSERT DISK 3 TO READ & RESTORE."
+                          );
+                        }}
+                        onExit={() => setScreen("explorer")}
+                      />
+                    )}
+
+                    {screen === "restoring" && (
+                      <section className="restore-box" aria-live="polite">
+                        <h2>RECONSTRUCTING MAGNETIC MEMORY...</h2>
+                        <pre className="restore-bar">
+                          {"[" +
+                            "█".repeat(Math.round(progress / 10)) +
+                            "░".repeat(10 - Math.round(progress / 10)) +
+                            `] ${progress}%`}
+                        </pre>
+                        <p className="dim">
+                          Writing {story.dosName} ({story.serial}) to active
+                          session. Do not power off CRT.
+                        </p>
+                      </section>
+                    )}
+
+                    {screen === "ending" && (
+                      <section className="ending-view">
+                        <span className="accent">
+                          RESTORATION COMPLETE // CHECKSUM VERIFIED
+                        </span>
+                        <h1 className="hero-title">
+                          WELCOME <span>HOME.</span>
+                        </h1>
+
+                        <div className="artifact-card">
+                          <pre className="artifact-ascii">{story.relic}</pre>
+                          <div className="artifact-meta">
+                            <div>
+                              <strong>PATH:</strong>{" "}
+                              <span className="accent">{path}</span>
+                            </div>
+                            <div>
+                              <strong>DISK:</strong> {story.dosName} (
+                              {story.serial})
+                            </div>
+                            <div>
+                              <strong>ARCHIVIST:</strong> {story.who}
+                            </div>
+                            <div className="dim">
+                              The URL may still return HTTP 404 on the web, but
+                              its story is now in your hands.
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="btn-row">
+                          <button
+                            type="button"
+                            className="term-btn primary"
+                            onClick={copyReceipt}
+                          >
+                            {copiedReceipt
+                              ? "[✓] RECEIPT COPIED TO CLIPBOARD"
+                              : "[ COPY RECOVERY RECEIPT ]"}
+                          </button>
+                          <a className="term-link" href="/">
+                            [ OPEN WORKING DIRECTORY ]
+                          </a>
+                          <button
+                            type="button"
+                            className="term-btn"
+                            onClick={rebootWorkstation}
+                          >
+                            [ REBOOT DISK ]
+                          </button>
+                        </div>
+                      </section>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {!isHome && (
+                <div className="crt-bottom">
+                  <form className="dos-prompt-form" onSubmit={handleDosCommand}>
+                    <label htmlFor="dos-cmd" className="dos-prompt-label">
+                      A:\&gt;
+                    </label>
+                    <input
+                      id="dos-cmd"
+                      className="dos-prompt-input"
+                      type="text"
+                      value={cmdInput}
+                      onChange={(e) => setCmdInput(e.target.value)}
+                      placeholder="type HELP, DIR, DEFRAG, UNLOCK, RESTORE, WAYFINDER..."
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </form>
+
+                  <div className="os-statusline" aria-live="polite">
+                    <span>* {statusMsg}</span>
+                    <span>
+                      {screen === "ending" ? "MEMORY RESTORED" : "MEM: 640K"}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
+        {!isHome && (
+          <FloppyDesk
+            disks={disks}
+            mountedId={mountedId}
+            driveBusy={driveBusy}
+            writeProtected={writeProtected}
+            highlightNotch={highlightNotch}
+            onInsert={insertDisk}
+            onEject={ejectDisk}
+            onToggleWriteProtect={toggleWriteProtect}
+          />
+        )}
       </div>
 
-      <footer>
-        INSERT DISK 404
-        <span> - A STORY ABOUT A FILE THAT NEVER FORGOT HOME.</span>
+      <footer className="workstation-footer">
+        INSERT DISK 404 // MAGNETIC MEMORY RECOVERY WORKSTATION — REAL HTTP 404
+        EXPERIENCE
       </footer>
+
+      {showWayfinder && (
+        <WayfinderModal
+          path={path}
+          onClose={() => setShowWayfinder(false)}
+          onGoPath={(nextPath) => window.location.assign(nextPath)}
+        />
+      )}
     </main>
   );
 }
