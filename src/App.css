@@ -128,3 +128,11 @@ footer span { color: #a0a692; }
   .file-row, .file-head { font-size: 12px; }
   footer span { display: block; margin-top: 8px; }
 }
+button:disabled,
+button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+  color: #ffcf7b;
+  box-shadow: none;
+}

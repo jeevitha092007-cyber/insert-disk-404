@@ -1,12 +1,23 @@
+
 import { useEffect, useState } from "react";
 import "./App.css";
 
-// Three story variants. The broken URL picks one, so different
-// broken links give a slightly different disk (replay value).
 const VARIANTS = [
-  { who: "THE NIGHT OPERATOR", time: "03:17 AM", clue: "Do not trust the clock." },
-  { who: "THE LAB TEACHER", time: "04:04 PM", clue: "The disk remembers more than the room does." },
-  { who: "THE LAST STUDENT", time: "11:59 PM", clue: "Every wrong turn is still a path." },
+  {
+    who: "THE NIGHT OPERATOR",
+    time: "03:17 AM",
+    clue: "The clock stopped, but the machine kept working."
+  },
+  {
+    who: "THE LAB TEACHER",
+    time: "04:04 PM",
+    clue: "Some things are easier to remember than to delete."
+  },
+  {
+    who: "THE LAST STUDENT",
+    time: "11:59 PM",
+    clue: "Every wrong turn is still a path."
+  }
 ];
 
 function pickVariant(path) {
@@ -18,28 +29,190 @@ function pickVariant(path) {
 function buildFiles(path, v) {
   return [
     {
-      folder: "root", name: "README.TXT", type: "TXT", size: "1.2 KB",
-      content: `WELCOME, USER.\n\n${path} is missing. This page does not exist.\n\nGOAL: find the backup and restore the file.\n\nKEYS: 1 2 3 open folders. Up/Down move. Enter opens. Esc goes back. H goes home.\n\nYou can leave at any time. RETURN HOME is always at the top.`,
+      folder: "root",
+      name: "README.TXT",
+      type: "TXT",
+      size: "1.2 KB",
+      content: `WELCOME, USER.
+
+The computer received a request for:
+
+${path}
+
+ERROR: FILE NOT FOUND.
+
+But something strange happened.
+The disk refused to shut down.
+
+YOUR MISSION:
+1. Explore the folders.
+2. Read the files.
+3. Find the missing file's backup.
+4. Restore the memory.
+
+There is always a way home.
+
+KEYS:
+1, 2, 3 = Open folders
+UP / DOWN = Move
+ENTER = Open file
+ESC = Go back
+H = Return home`
     },
     {
-      folder: "root", name: "SYSTEM.LOG", type: "LOG", size: "3.4 KB",
-      content: `SYSTEM LOG - ${v.time}\n\nA strange process asked for ${path}.\n\nNo such file. Searching backups...\n\nBackup location: RECYCLE\\last_copy.bak\n\n${v.clue}`,
+      folder: "root",
+      name: "SYSTEM.LOG",
+      type: "LOG",
+      size: "3.4 KB",
+      content: `SYSTEM LOG
+TIME: ${v.time}
+
+Request received: ${path}
+
+Searching the main directory...
+FILE NOT FOUND.
+
+Searching temporary memory...
+ONE BACKUP DETECTED.
+
+Location: RECYCLE BIN
+
+Someone tried to delete this file.
+But the computer refused.
+
+${v.clue}`
     },
     {
-      folder: "recycle", name: "last_copy.bak", type: "BAK", size: "0.8 KB",
-      content: `BACKUP FOUND.\n\nThe disk kept a copy of ${path}.\n\nBefore it can be restored, someone must read the message in the HIDDEN folder (key 3).`,
+      folder: "root",
+      name: "WHO_WAS_HERE.TXT",
+      type: "TXT",
+      size: "0.9 KB",
+      content: `USER HISTORY
+
+Last known user: ${v.who}
+
+The computer belonged to someone
+who collected memories.
+
+They saved old messages, unfinished
+stories and forgotten web pages.
+
+One day, the user disappeared.
+
+The computer kept waiting.
+
+Then you arrived, looking for:
+
+${path}
+
+It recognized the request.`
     },
     {
-      folder: "hidden", name: "message_from_user.txt", type: "HIDDEN", size: "0.4 KB",
-      content: `If you found this, you made it.\n\n${v.who} left this here:\n\n"I left the way back where nobody looks.\nThe last file was never data.\nIt was always the route home."`,
+      folder: "root",
+      name: "ROUTE.MAP",
+      type: "MAP",
+      size: "0.5 KB",
+      content: `DIRECTORY MAP
+
+C:\\ROOT
+  README.TXT
+  SYSTEM.LOG
+  WHO_WAS_HERE.TXT
+  ROUTE.MAP
+
+C:\\RECYCLE
+  DRAFT_01.TMP
+  LAST_COPY.BAK
+
+C:\\HIDDEN
+  MESSAGE_FROM_USER.TXT
+
+SUGGESTION:
+Read the system log.
+Then inspect the RECYCLE BIN.`
     },
+    {
+      folder: "recycle",
+      name: "DRAFT_01.TMP",
+      type: "TMP",
+      size: "0.3 KB",
+      content: `UNFINISHED NOTE
+
+"If somebody comes looking for
+${path},
+
+do not tell them the file is gone.
+
+Tell them to look deeper.
+
+The backup is still there.
+
+But before restoring it,
+they should know why it was saved."
+
+[END OF RECOVERED TEXT]`
+    },
+    {
+      folder: "recycle",
+      name: "last_copy.bak",
+      type: "BAK",
+      size: "0.8 KB",
+      content: `BACKUP DETECTED.
+
+Original file: ${path}
+Backup status: SAFE
+Recovery status: WAITING
+
+The backup contains more than
+the missing page.
+
+It contains a final message.
+
+Read MESSAGE_FROM_USER.TXT
+inside the HIDDEN folder first.
+
+Then return here to restore
+the memory.`
+    },
+    {
+      folder: "hidden",
+      name: "message_from_user.txt",
+      type: "HIDDEN",
+      size: "0.4 KB",
+      content: `A MESSAGE FOR THE NEXT USER
+
+If you found this file,
+the computer finally has company.
+
+I am ${v.who}.
+
+I used to save everything here.
+Every little project.
+Every unfinished idea.
+Every page I thought I might need again.
+
+I knew one day some files
+would disappear.
+
+So I left this message.
+
+A missing page is not always
+the end of a story.
+
+Sometimes, it is a reason
+for someone else to find it.
+
+Thank you for visiting.
+
+Now you know the way home.`
+    }
   ];
 }
 
 const FOLDERS = [
   { key: "1", id: "root", label: "ROOT" },
   { key: "2", id: "recycle", label: "RECYCLE BIN" },
-  { key: "3", id: "hidden", label: "HIDDEN" },
+  { key: "3", id: "hidden", label: "HIDDEN" }
 ];
 
 export default function App() {
@@ -52,32 +225,48 @@ export default function App() {
   const [openName, setOpenName] = useState(null);
   const [hiddenFound, setHiddenFound] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState("SYSTEM READY. AWAITING INPUT.");
+  const [message, setMessage] = useState(
+    "SYSTEM READY. AWAITING INPUT."
+  );
 
-  const currentFiles = files.filter((f) => f.folder === folder);
-  const openFile = files.find((f) => f.name === openName);
+  const currentFiles = files.filter(
+    (file) => file.folder === folder
+  );
+
+  const openFile = files.find(
+    (file) => file.name === openName
+  );
 
   function goFolder(id) {
     setFolder(id);
+    setOpenName(null);
     setMessage("OPENED " + id.toUpperCase());
   }
 
   function open(file) {
     setOpenName(file.name);
     setScreen("file");
-    setMessage(file.name);
-    if (file.name === "message_from_user.txt") setHiddenFound(true);
+    setMessage("READING " + file.name);
+
+    if (file.name === "message_from_user.txt") {
+      setHiddenFound(true);
+      setMessage("FINAL MESSAGE DISCOVERED");
+    }
   }
 
   function restore() {
     if (!hiddenFound) {
-      setMessage("ERROR: READ THE HIDDEN MESSAGE FIRST.");
+      setMessage("READ THE HIDDEN MESSAGE FIRST.");
       return;
     }
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setProgress(reduce ? 100 : 0);
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    setProgress(reduceMotion ? 100 : 0);
     setScreen("restoring");
-    setMessage("RESTORING " + path);
+    setMessage("RESTORING MEMORY...");
   }
 
   function reboot() {
@@ -89,70 +278,118 @@ export default function App() {
     setMessage("SYSTEM READY. AWAITING INPUT.");
   }
 
-  // Page title shows the broken URL
   useEffect(() => {
-    document.title = path === "/" ? "Working directory" : "404 - " + path;
+    document.title =
+      path === "/" ? "Working Directory" : "INSERT DISK 404 - " + path;
   }, [path]);
 
-  // Progress bar for the restore step
   useEffect(() => {
     if (screen !== "restoring") return;
+
     if (progress >= 100) {
       setScreen("ending");
-      setMessage("RESTORED: " + path);
+      setMessage("MEMORY RESTORED.");
       return;
     }
-    const t = setTimeout(() => setProgress((p) => Math.min(p + 10, 100)), 250);
-    return () => clearTimeout(t);
-  }, [screen, progress, path]);
 
-  // Keyboard controls. Enter works natively because rows are real buttons.
+    const timer = setTimeout(() => {
+      setProgress((p) => Math.min(p + 10, 100));
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [screen, progress]);
+
   useEffect(() => {
     if (path === "/") return;
+
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = e.key.toLowerCase();
-      if (k === "h") {
+
+      const key = e.key.toLowerCase();
+
+      if (key === "h") {
         window.location.href = "/";
         return;
       }
+
       if (screen === "explorer") {
-        const rows = [...document.querySelectorAll(".file-row")];
-        const i = rows.indexOf(document.activeElement);
+        const rows = [
+          ...document.querySelectorAll(".file-row")
+        ];
+
+        const index = rows.indexOf(document.activeElement);
+
         if (e.key === "ArrowDown") {
           e.preventDefault();
-          rows[Math.min(i + 1, rows.length - 1)]?.focus();
+          rows[Math.min(index + 1, rows.length - 1)]?.focus();
         }
+
         if (e.key === "ArrowUp") {
           e.preventDefault();
-          rows[Math.max(i - 1, 0)]?.focus();
+          rows[Math.max(index - 1, 0)]?.focus();
         }
-        const f = FOLDERS.find((x) => x.key === e.key);
-        if (f) goFolder(f.id);
-        if (e.key === "Escape") setScreen("boot");
+
+        const selectedFolder = FOLDERS.find(
+          (f) => f.key === e.key
+        );
+
+        if (selectedFolder) {
+          goFolder(selectedFolder.id);
+        }
+
+        if (e.key === "Escape") {
+          setScreen("boot");
+        }
       }
-      if (screen === "file" && e.key === "Escape") setScreen("explorer");
+
+      if (screen === "file" && e.key === "Escape") {
+        setScreen("explorer");
+      }
     }
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
   }, [screen, path]);
 
-  // Put focus on the first file when the list changes
   useEffect(() => {
-    if (screen === "explorer") document.querySelector(".file-row")?.focus();
+    if (screen === "explorer") {
+      document.querySelector(".file-row")?.focus();
+    }
   }, [screen, folder]);
 
-  // Real home page ("/"): a normal working directory
   if (path === "/") {
     return (
       <main className="desktop">
         <div className="monitor">
           <section className="boot">
-            <h1>WORKING <span>DIRECTORY</span></h1>
+            <h1>
+              WORKING <span>DIRECTORY</span>
+            </h1>
+
             <p>Everything is in order here.</p>
-            <p className="dim">Try a broken link to meet the disk:</p>
-            <p><a className="home-link" href="/side-b/mixtape">/side-b/mixtape</a></p>
-            <p><a className="home-link" href="/family-desktop/1997">/family-desktop/1997</a></p>
+
+            <p className="dim">
+              But some directories are not...
+            </p>
+
+            <p>
+              <a className="home-link" href="/side-b/mixtape">
+                /side-b/mixtape
+              </a>
+            </p>
+
+            <p>
+              <a className="home-link" href="/family-desktop/1997">
+                /family-desktop/1997
+              </a>
+            </p>
+
+            <p className="dim">
+              Open a missing directory to discover its story.
+            </p>
           </section>
         </div>
       </main>
@@ -162,20 +399,43 @@ export default function App() {
   return (
     <main className="desktop">
       <div className="monitor">
+
         <div className="topline">
           <span>INSERT DISK 404</span>
-          <a className="home-link" href="/">[H] RETURN HOME</a>
+
+          <a className="home-link" href="/">
+            [H] RETURN HOME
+          </a>
         </div>
 
         {screen === "boot" && (
           <section className="boot">
-            <p className="green">RETRO SYSTEMS INC. (C) 1994</p>
-            <h1>INSERT DISK <span>404</span></h1>
-            <p>This page does not exist. The disk looked for it and found these files instead.</p>
+            <p className="green">
+              RETRO SYSTEMS INC. (C) 1994
+            </p>
+
+            <h1>
+              INSERT DISK <span>404</span>
+            </h1>
+
+            <p>
+              The page you requested is missing.
+              But this computer has something to show you.
+            </p>
+
             <p className="dim">MEMORY CHECK ........ OK</p>
             <p className="dim">FILE SYSTEM ......... CORRUPTED</p>
-            <p className="error">ERROR 404: {path} NOT FOUND</p>
-            <button onClick={() => { setScreen("explorer"); setMessage("FILE EXPLORER"); }}>
+
+            <p className="error">
+              ERROR 404: {path} NOT FOUND
+            </p>
+
+            <button
+              onClick={() => {
+                setScreen("explorer");
+                setMessage("FILE EXPLORER OPENED");
+              }}
+            >
               [ ENTER SYSTEM ]
             </button>
           </section>
@@ -183,68 +443,149 @@ export default function App() {
 
         {screen === "explorer" && (
           <section className="explorer">
-            <div className="path">C:\{folder.toUpperCase()}</div>
+            <div className="path">
+              C:\{folder.toUpperCase()}
+            </div>
+
             <h2>FILE EXPLORER</h2>
 
             <div className="actions">
               {FOLDERS.map((f) => (
-                <button key={f.id} aria-pressed={folder === f.id} onClick={() => goFolder(f.id)}>
+                <button
+                  key={f.id}
+                  aria-pressed={folder === f.id}
+                  onClick={() => goFolder(f.id)}
+                >
                   [{f.key}] {f.label}
                 </button>
               ))}
             </div>
 
             <div className="file-head">
-              <span>NAME</span><span>TYPE</span><span>SIZE</span>
+              <span>NAME</span>
+              <span>TYPE</span>
+              <span>SIZE</span>
             </div>
 
             {currentFiles.map((file) => (
-              <button className="file-row" key={file.name} onClick={() => open(file)}>
-                <span>{file.name}</span><span>{file.type}</span><span>{file.size}</span>
+              <button
+                className="file-row"
+                key={file.name}
+                onClick={() => open(file)}
+              >
+                <span>{file.name}</span>
+                <span>{file.type}</span>
+                <span>{file.size}</span>
               </button>
             ))}
 
-            <p className="hint">UP/DOWN SELECT - ENTER OPEN - 1 2 3 FOLDERS - ESC BACK - H HOME</p>
+            <p className="hint">
+              UP/DOWN SELECT - ENTER OPEN - 1 2 3 FOLDERS
+              - ESC BACK - H HOME
+            </p>
           </section>
         )}
 
         {screen === "file" && openFile && (
           <section className="file-view">
             <h2>{openFile.name}</h2>
+
             <pre>{openFile.content}</pre>
+
             {openFile.name === "last_copy.bak" && (
-              <button onClick={restore}>[ RESTORE {path} ]</button>
+              <>
+                {!hiddenFound && (
+                  <p className="dim">
+                    LOCKED: READ THE HIDDEN MESSAGE FIRST.
+                  </p>
+                )}
+
+                <button
+                  onClick={restore}
+                  disabled={!hiddenFound}
+                >
+                  [ RESTORE MEMORY ]
+                </button>
+              </>
             )}
-            <button onClick={() => setScreen("explorer")}>[ BACK TO FILES ]</button>
+
+            <button
+              onClick={() => setScreen("explorer")}
+            >
+              [ BACK TO FILES ]
+            </button>
           </section>
         )}
 
         {screen === "restoring" && (
           <section className="file-view">
-            <h2>RESTORING...</h2>
-            <pre>{"[" + "#".repeat(progress / 10) + ".".repeat(10 - progress / 10) + "] " + progress + "%"}</pre>
+            <h2>RESTORING MEMORY...</h2>
+
+            <pre>
+              {"[" +
+                "#".repeat(progress / 10) +
+                ".".repeat(10 - progress / 10) +
+                "] " +
+                progress +
+                "%"}
+            </pre>
+
+            <p className="dim">
+              PLEASE DO NOT TURN OFF THE COMPUTER.
+            </p>
           </section>
         )}
 
         {screen === "ending" && (
           <section className="ending">
-            <p className="green">RESTORATION COMPLETE</p>
-            <h1>WELCOME <span>HOME.</span></h1>
-            <p className="restored">{path} - RECOVERED</p>
-            <p>The lost file has been found. The way back is open.</p>
-            <a className="home-link big" href="/">[ OPEN WORKING DIRECTORY ]</a>
-            <button onClick={reboot}>[ REBOOT DISK ]</button>
+            <p className="green">
+              RESTORATION COMPLETE
+            </p>
+
+            <h1>
+              WELCOME <span>HOME.</span>
+            </h1>
+
+            <p className="restored">
+              MEMORY RESTORED: {path}
+            </p>
+
+            <p>
+              The computer finally stopped waiting.
+            </p>
+
+            <p>
+              The missing page may still be gone from
+              the web, but its story has been found.
+            </p>
+
+            <p className="dim">
+              Sometimes the most important thing
+              is not what you find, but the way back.
+            </p>
+
+            <a className="home-link big" href="/">
+              [ OPEN WORKING DIRECTORY ]
+            </a>
+
+            <button onClick={reboot}>
+              [ REBOOT DISK ]
+            </button>
           </section>
         )}
 
         <div className="status" aria-live="polite">
           <span>* {message}</span>
-          <span>{screen === "ending" ? "HOME RESTORED" : "MEM: 640K"}</span>
+          <span>
+            {screen === "ending" ? "MEMORY RESTORED" : "MEM: 640K"}
+          </span>
         </div>
+
       </div>
 
       <footer>
-        INSERT DISK 404 <span>- A STORY ABOUT A FILE THAT NEVER FORGOT HOME.</span>
+        INSERT DISK 404
+        <span> - A STORY ABOUT A FILE THAT NEVER FORGOT HOME.</span>
       </footer>
     </main>
   );
